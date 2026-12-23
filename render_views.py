@@ -3,15 +3,15 @@
 `--geometry measured` uses a real depth sensor and `--geometry estimated` uses the
 output of estimate_depth.py. Three controls use no correct 3D shape:
 
-    flat          a flat plane, rotated about the image centre (the first version of the control)
-    flat_matched  a flat plane, with the person, rotation centre and hole filling taken from
+    flat          a flat plane, rotated about the image center (the first version of the control)
+    flat_matched  a flat plane, with the person, rotation center, and hole filling taken from
                   the image's estimated depth, so it differs from `estimated` only in shape
     shuffled      the estimated depth of another training image, with the person, rotation
-                  centre and hole filling again taken from the image's own estimated depth
+                  center, and hole filling again taken from the image's own estimated depth
 
 Views are written where training expects them:
 
-    <out>/<frame path, no extension>/view_00.png    colour view
+    <out>/<frame path, no extension>/view_00.png    color view
     <out>/<depth path, no extension>/view_00.png    depth view (16-bit)
 
 Only training frames are rendered, and views that are mostly unobserved are dropped.
@@ -45,7 +45,7 @@ DEFAULT_ANGLES = {
 # Estimated depth has no scale. These far-to-near ratios reflect each camera setup: a
 # pedestrian in front of a nearby background, or a head seen from above against the floor.
 DEFAULT_FAR = {"prid2011": 1.3, "ilidsvid": 1.3, "tvrid": 2.0}
-# TVRID crops are 300 px wide at the native scale of a D455 colour stream, whose
+# TVRID crops are 300 px wide at the native scale of a D455 color stream, whose
 # focal length at 640x480 is about 385 px. This is approximate; see --focal.
 TVRID_NATIVE_FOCAL = 385.0
 TVRID_NATIVE_CROP = 300.0
@@ -84,8 +84,10 @@ GEOMETRIES = ["measured", "estimated", "flat", *sorted(ESTIMATED_LAYOUT)]
 def donors(depth_paths: list[Path]) -> list[Path]:
     """For the shuffled control: each frame borrows the depth of the frame half the list away.
 
-    Frames are sorted by path, so the donor is almost always another person, and the
-    choice is fixed, so every run and every split uses the same pairs.
+    The choice is fixed, so every split uses the same pairs. Frames are sorted by path, and paths
+    sort by camera first, so the donor can show the same person from the other camera. With the
+    frames of the control run this happens for about 25% of the training images on PRID-2011 and
+    30% on iLIDS-VID (analysis/shuffled_donors.py). All other donors show another person.
     """
     half = len(depth_paths) // 2
     return [depth_paths[(i + half) % len(depth_paths)] for i in range(len(depth_paths))]
@@ -95,7 +97,7 @@ def render_frames(frames: list[Path], depth_paths: list[Path], data_root: Path, 
                   geometry: str, size: tuple[int, int], camera: G.Camera, angles: list[tuple[float, float]],
                   batch_size: int, min_visible: float, low_res: int | None, near: float, far: float,
                   device: str, force: bool) -> dict:
-    """Render every frame, returning view counts, visibility and timing."""
+    """Render every frame, returning view counts, visibility, and timing."""
     rgb_reader = D.reader_for("rgb", low_res)
     raw_reader = lambda path, target: D.read_raw_depth(path, target, low_res)  # noqa: E731
     donor_paths = donors(depth_paths) if geometry == "shuffled" else depth_paths
@@ -128,7 +130,7 @@ def render_frames(frames: list[Path], depth_paths: list[Path], data_root: Path, 
             seconds += time.perf_counter() - started
             # Pseudo-depth is stored in thousandths so it survives 16-bit storage.
             depth_scale = 1.0 if geometry == "measured" else 1000.0
-            colour_views = rendered.rgb.cpu().numpy()
+            color_views = rendered.rgb.cpu().numpy()
             depth_views = (rendered.depth * depth_scale).cpu().numpy()
             visible = rendered.visible.cpu().numpy()
             jobs = []
@@ -140,7 +142,7 @@ def render_frames(frames: list[Path], depth_paths: list[Path], data_root: Path, 
                         continue
                     written += 1
                     name = f"view_{view:02d}.png"
-                    jobs.append(pool.submit(write_rgb, D.view_folder(rgb_path, data_root, out) / name, colour_views[i, view]))
+                    jobs.append(pool.submit(write_rgb, D.view_folder(rgb_path, data_root, out) / name, color_views[i, view]))
                     jobs.append(pool.submit(write_depth, D.view_folder(depth_path, depth_root, out) / name, depth_views[i, view, 0]))
             for job in jobs:
                 job.result()

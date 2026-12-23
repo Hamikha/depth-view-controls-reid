@@ -19,7 +19,7 @@ from matplotlib import font_manager  # noqa: E402
 from analyze import collect, load  # noqa: E402
 from reid3d.stats import paired_interval  # noqa: E402
 
-# Every text element in Times New Roman (journal and co-author request), maths text included.
+# Every text element in Times New Roman (journal and co-author request), math text included.
 TIMES = "Times New Roman"
 
 
@@ -52,7 +52,7 @@ CURVES = [
 SHAPE = [("Light+V", "real_synth_weak", "#0072B2", "o"), ("Strong+V", "real_synth", "#D55E00", "s"),
          ("Views-only (Light)", "synth_weak", "#009E73", "^")]
 # View source the shape effect is measured against: "flatm" is the flat plane with the person mask,
-# rotation center and hole filling of estimated depth; "flat" is the first, center-pivot control.
+# rotation center, and hole filling of estimated depth; "flat" is the first, center-pivot control.
 FLAT = {"tag": "flatm", "label": "matched flat"}
 
 
@@ -95,16 +95,16 @@ def runs(table, dataset, k, condition):
 def accuracy_figure(table, datasets, out: Path) -> Path:
     figure, axes = plt.subplots(1, len(datasets), figsize=(panel_width(len(datasets)), 2.9), squeeze=False)
     for letter, axis, dataset in zip("abcd", axes[0], datasets):
-        for label, condition, colour, style, marker in CURVES:
+        for label, condition, color, style, marker in CURVES:
             ks = [k for k in KS if runs(table, dataset, k, condition)]
             values = [mean(r["rank1"] for r in runs(table, dataset, k, condition).values()) for k in ks]
             # 2D baselines (dashed) get hollow markers so they differ from the view curves at a glance.
-            axis.plot(ks, values, style, color=colour, marker=marker, markersize=4, linewidth=1.5, label=label,
-                      markerfacecolor="white" if style == "--" else colour)
+            axis.plot(ks, values, style, color=color, marker=marker, markersize=4, linewidth=1.5, label=label,
+                      markerfacecolor="white" if style == "--" else color)
         untrained = table.get((dataset, None, 0, "1", "resnet50"), {}).get(("rgb", "real_aug", None), {})
         if untrained:
-            axis.axhline(mean(r["rank1"] for r in untrained.values()), color="grey", linewidth=0.8, linestyle=":")
-            axis.text(1, mean(r["rank1"] for r in untrained.values()), " untrained", color="grey", fontsize=8,
+            axis.axhline(mean(r["rank1"] for r in untrained.values()), color="gray", linewidth=0.8, linestyle=":")
+            axis.text(1, mean(r["rank1"] for r in untrained.values()), " untrained", color="gray", fontsize=8,
                       ha="left", va="bottom")
         axis.set(xscale="log", xticks=KS, xticklabels=[str(k) for k in KS], xlabel="Training images per identity",
                  )
@@ -120,8 +120,8 @@ def accuracy_figure(table, datasets, out: Path) -> Path:
 def shape_figure(table, datasets, out: Path) -> Path:
     figure, axes = plt.subplots(1, len(datasets), figsize=(panel_width(len(datasets)), 2.9), squeeze=False, sharey=True)
     for letter, axis, dataset in zip("abcd", axes[0], datasets):
-        for offset, (label, arm, colour, marker) in zip((-0.06, 0.0, 0.06), SHAPE):
-            ks, centres, errors = [], [], []
+        for offset, (label, arm, color, marker) in zip((-0.06, 0.0, 0.06), SHAPE):
+            ks, centers, errors = [], [], []
             for k in KS:
                 flat = runs(table, dataset, k, ("rgb", arm, FLAT["tag"]))
                 shaped = runs(table, dataset, k, ("rgb", arm, "estimated"))
@@ -131,10 +131,10 @@ def shape_figure(table, datasets, out: Path) -> Path:
                 differences = [shaped[s]["rank1"] - flat[s]["rank1"] for s in shared]
                 low, high = paired_interval(differences)
                 ks.append(k * 10 ** offset)
-                centres.append(mean(differences))
+                centers.append(mean(differences))
                 errors.append((mean(differences) - low, high - mean(differences)))
             if ks:
-                axis.errorbar(ks, centres, yerr=list(zip(*errors)), color=colour, marker=marker, markersize=4,
+                axis.errorbar(ks, centers, yerr=list(zip(*errors)), color=color, marker=marker, markersize=4,
                               linewidth=1.2, capsize=2, label=label)
         axis.axhline(0, color="black", linewidth=0.8)
         axis.set(xscale="log", xticks=KS, xticklabels=[str(k) for k in KS], xlabel="Training images per identity",

@@ -109,7 +109,7 @@ def test_estimated_depth_is_saved_scored_and_resumable(tmp_path, fake_tvrid):
     assert json.loads((out / "manifest.json").read_text())["frames_processed"] == 0
 
 
-def test_rendering_writes_colour_and_depth_views_only_for_training_people(tmp_path, fake_tvrid):
+def test_rendering_writes_color_and_depth_views_only_for_training_people(tmp_path, fake_tvrid):
     _, measured, estimated = prepare_tvrid(fake_tvrid, tmp_path)
     tracklets = D.load_tvrid(fake_tvrid)
     split = D.make_split(tracklets, 0)
@@ -435,7 +435,7 @@ def test_weighted_fusion_names_and_weights(tmp_path, fake_tvrid):
                    "--modalities", "rgbd10", "rgbd30", "rgbe20", "--arms", "real_aug"])
     rows = [json.loads(line) for line in out.read_text().splitlines()]
     assert [r["config"]["modality"] for r in rows] == ["rgbd10", "rgbd30", "rgbe20"]
-    assert rows[0]["rgb_rank1"] == rows[1]["rgb_rank1"] == rows[2]["rgb_rank1"]  # one colour model, reused by all three
+    assert rows[0]["rgb_rank1"] == rows[1]["rgb_rank1"] == rows[2]["rgb_rank1"]  # one color model, reused by all three
 
 
 def test_untrained_grid_scores_the_network_without_training(tmp_path, fake_prid, monkeypatch):
@@ -475,7 +475,7 @@ def test_reports_cover_the_controls_and_skip_untrained_runs(tmp_path, capsys):
     assert "(rank1, 1 comparisons)" in control  # the untrained rows are listed in the table but never tested
     analyze.main([str(path), "--question", "q2"])
     q2 = capsys.readouterr().out
-    assert "rgbd20/real_aug" in q2.split("colour fused with depth")[1].split("Q2:")[0]
+    assert "rgbd20/real_aug" in q2.split("color fused with depth")[1].split("Q2:")[0]
 
 
 def test_dinov2_backbone_trains_and_resnet_keys_are_unchanged(tmp_path, fake_prid):

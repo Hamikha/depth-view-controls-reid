@@ -13,13 +13,13 @@ Stages:
     q2       does measured depth beat estimated depth? (TVRID, full and low resolution)
              Both include the controls: flat views, views with flip and shift only,
              weighted fusion, and the untrained network.
-    report   write the tables for Q1, Q2 and Q3 (accuracy against cost)
+    report   write the tables for Q1, Q2, and Q3 (accuracy against cost)
     extra    two checks a reviewer will ask for (PRID-2011, iLIDS-VID), with their reports:
-             view angles  views at +/-15, +/-30 and +/-45 degrees, flat and from estimated depth
+             view angles  views at +/-15, +/-30, and +/-45 degrees, flat and from estimated depth
              backbone     the main conditions again with DINOv2 ViT-S instead of ResNet-50
              Not part of "all"; run it on its own.
     fix      the controls a referee asked for, with their report (results fx_*.jsonl):
-             matched flat views  the flat control with the person, rotation centre and hole filling
+             matched flat views  the flat control with the person, rotation center, and hole filling
                                  of the estimated views, so only the shape differs (all three datasets)
              shuffled depth      views from another image's estimated depth: does the correct shape matter?
              2D perspective      a random projective warp of the real images, the plain 2D rival of views
@@ -51,7 +51,7 @@ VIDEO_DATASETS = ("prid2011", "ilidsvid")
 
 
 def single_modalities(modalities: list[str]) -> set[str]:
-    """The models that must be trained: a fusion needs colour and one kind of depth."""
+    """The models that must be trained: a fusion needs color and one kind of depth."""
     singles: set[str] = set()
     for modality in modalities:
         if modality.startswith("rgbd"):

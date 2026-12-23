@@ -1,4 +1,4 @@
-"""Dataset parsing, identity splits, few-image sampling and image caching.
+"""Dataset parsing, identity splits, few-image sampling, and image caching.
 
 Design rules that protect the validity of the experiments:
 
@@ -78,7 +78,7 @@ TVRID_CAMERAS = {"flat": 0, "upward": 1, "downward": 2, "upsideDown": 3}  # offi
 def load_tvrid(root: str | Path) -> list[Tracklet]:
     """TVRID top-view RGB-Depth data: train/<person>/<camera>/<passage>/ frames.
 
-    Each frame has an aligned pair, *_RGB.png and *_depth.png (16-bit, millimetres).
+    Each frame has an aligned pair, *_RGB.png and *_depth.png (16-bit, millimeters).
     Each camera and passage of a person becomes one tracklet. Only the official
     `train` partition is used here, and it is split again by identity.
     """
@@ -222,7 +222,7 @@ def read_depth(path: Path, size: tuple[int, int], low_res: int | None = None) ->
     """Encode a 16-bit depth map as a 3-channel uint8 image for an RGB backbone.
 
     Inverse depth is scaled by the 2nd-98th percentile of the valid pixels, per
-    image. Invalid pixels (value 0) stay black. Nearest-neighbour resizing avoids
+    image. Invalid pixels (value 0) stay black. Nearest-neighbor resizing avoids
     inventing depth values across object edges.
     """
     depth = read_raw_depth(path, size, low_res)[0]
@@ -266,7 +266,7 @@ def for_modality(tracklets: list[Tracklet], modality: str, data_root: str | Path
     """Return tracklets whose `paths` point at the frames of the given modality.
 
     The order of frames is the same in every modality, so seeded sampling picks
-    the same moments in time for RGB, measured depth and estimated depth.
+    the same moments in time for RGB, measured depth, and estimated depth.
     """
     if modality == "rgb":
         return tracklets

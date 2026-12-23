@@ -1,6 +1,6 @@
 """Re-ID network: ResNet-50 baseline with the standard re-ID modifications.
 
-Last-stride 1, generalised-mean pooling and a batch-norm neck follow the widely
+Last-stride 1, generalized-mean pooling, and a batch-norm neck follow the widely
 used "bag of tricks" baseline. A single class covers RGB and depth inputs. The
 ArcFace head is kept so the original paper's loss can be compared directly.
 
@@ -18,7 +18,7 @@ from torchvision.models import ResNet50_Weights, resnet50
 
 
 class GeM(nn.Module):
-    """Generalised-mean pooling."""
+    """Generalized-mean pooling."""
 
     def __init__(self, p: float = 3.0):
         super().__init__()
@@ -131,7 +131,7 @@ class ReIDNet(nn.Module):
 
 
 def batch_hard_triplet(features: torch.Tensor, labels: torch.Tensor, margin: float = 0.3) -> torch.Tensor:
-    """Batch-hard triplet loss on L2-normalised features."""
+    """Batch-hard triplet loss on L2-normalized features."""
     features = F.normalize(features, dim=1)
     distances = torch.cdist(features, features).clamp_min(1e-12)
     same = labels.unsqueeze(0) == labels.unsqueeze(1)

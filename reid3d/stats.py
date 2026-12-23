@@ -1,7 +1,7 @@
 """Statistics for comparing experiment arms across repeated identity splits.
 
 The go/no-go rule is written here, before any real result exists, so it cannot
-be adjusted afterwards to suit the numbers.
+be adjusted afterward to suit the numbers.
 """
 from __future__ import annotations
 
@@ -19,13 +19,21 @@ def wilson_interval(hits: int, total: int, z: float = 1.96) -> tuple[float, floa
         raise ValueError("hits must lie between 0 and total")
     p = hits / total
     denom = 1 + z * z / total
-    centre = (p + z * z / (2 * total)) / denom
+    center = (p + z * z / (2 * total)) / denom
     half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
-    return 100 * max(0.0, centre - half), 100 * min(1.0, centre + half)
+    return 100 * max(0.0, center - half), 100 * min(1.0, center + half)
+
+
+# Rank-1 is a whole number of queries divided by the number of queries, so different sign
+# patterns often give exactly the same sum. The stored percentages carry float32 noise of about
+# 1e-6, which breaks such ties in floating point and would leave them out of the count. Sums
+# within this many points of each other are therefore treated as equal. The smallest real step
+# is far larger (100/150 points on iLIDS-VID, about 0.13 points on TVRID).
+TIE_TOLERANCE = 1e-3
 
 
 def sign_flip_pvalue(differences: list[float]) -> float:
-    """Exact two-sided paired sign-flip permutation test.
+    """Exact two-sided paired sign-flip permutation test, ties included.
 
     It makes no normality assumption, which matters with only about 10 splits.
     With n pairs the smallest possible p-value is 2 / 2**n, so at least 6 splits
@@ -40,13 +48,14 @@ def sign_flip_pvalue(differences: list[float]) -> float:
     extreme = sum(
         1
         for signs in itertools.product((1, -1), repeat=n)
-        if abs(sum(s * d for s, d in zip(signs, differences))) >= observed - 1e-12
+        if abs(sum(s * d for s, d in zip(signs, differences))) >= observed - TIE_TOLERANCE
     )
     return extreme / 2**n
 
 
-# Two-sided 95% critical values of Student's t, by degrees of freedom (n - 1 splits).
-T_975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
+# Two-sided 95% critical values of Student's t, by degrees of freedom (n - 1 splits). The paper uses ten splits, so the value
+# for nine degrees of freedom has more digits: an interval limit near a rounding boundary depends on them.
+T_975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262157, 10: 2.228,
          11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093}
 
 
@@ -59,8 +68,8 @@ def paired_interval(differences: list[float]) -> tuple[float, float]:
     if n < 2:
         raise ValueError("at least two differences are needed")
     half = T_975.get(n - 1, 1.96) * stdev(differences) / math.sqrt(n)
-    centre = mean(differences)
-    return centre - half, centre + half
+    center = mean(differences)
+    return center - half, center + half
 
 
 def holm_adjust(p_values: list[float]) -> list[float]:

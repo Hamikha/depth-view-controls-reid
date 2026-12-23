@@ -137,7 +137,7 @@ def test_invalid_sensor_pixels_are_not_counted_or_invented():
     assert (rendered.depth[0, 0, 0, 12:, 12:] > 0).all()
 
 
-def test_pivot_follows_an_off_centre_person():
+def test_pivot_follows_an_off_center_person():
     z = torch.full((1, 60, 60), 3.0, device=DEVICE)
     z[:, 40:58, 40:58] = 1.5  # a person near the corner of the crop, 9% of the image
     z[:, 5:15, 5:15] = 2.9  # some other low object, not the nearest

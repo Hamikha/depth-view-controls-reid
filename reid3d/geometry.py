@@ -3,7 +3,7 @@
 Each pixel is lifted to 3D using its depth, the points are rotated about the
 person, and they are projected back with a z-buffer. Unlike a full mesh, this
 uses only surfaces the camera really saw. Regions it never saw are marked as not
-visible and are excluded from the depth views. In colour views they are filled
+visible and are excluded from the depth views. In color views they are filled
 with plausible background so that the images stay natural.
 
 The same code serves measured depth (a real sensor) and depth estimated from RGB.
@@ -73,7 +73,7 @@ def fill_missing(values: torch.Tensor, known: torch.Tensor, iterations: int | No
 
 
 def find_cracks(z: torch.Tensor, tolerance: torch.Tensor | float) -> torch.Tensor:
-    """Pixels sitting behind both neighbours on one axis, in a (N, H, W) z-buffer.
+    """Pixels sitting behind both neighbors on one axis, in a (N, H, W) z-buffer.
 
     Forward warping leaves one-pixel gaps in stretched surfaces, and far geometry
     can leak through them. Such a pixel is farther than the pixels on both of its
@@ -90,7 +90,7 @@ def find_cracks(z: torch.Tensor, tolerance: torch.Tensor | float) -> torch.Tenso
 
 
 def median_filter(values: torch.Tensor, size: int = 5) -> torch.Tensor:
-    """Median of each pixel's neighbourhood, for a (N, 1, H, W) tensor."""
+    """Median of each pixel's neighborhood, for a (N, 1, H, W) tensor."""
     radius = size // 2
     padded = F.pad(values, (radius, radius, radius, radius), mode="replicate")
     windows = padded.unfold(2, size, 1).unfold(3, size, 1).flatten(-2)
@@ -116,21 +116,21 @@ def split_near_far(z: torch.Tensor, bins: int = 64) -> torch.Tensor:
     low, span = bounds[0].unsqueeze(1), (bounds[1] - bounds[0]).clamp_min(1e-6).unsqueeze(1)
     index = ((flat - low) / span * (bins - 1)).round().long().clamp(0, bins - 1)
     counts = torch.zeros(flat.size(0), bins, device=z.device, dtype=flat.dtype).scatter_add_(1, index, torch.ones_like(flat))
-    centres = low + span * torch.linspace(0, 1, bins, device=z.device, dtype=flat.dtype).unsqueeze(0)
+    centers = low + span * torch.linspace(0, 1, bins, device=z.device, dtype=flat.dtype).unsqueeze(0)
     near_weight = counts.cumsum(dim=1)
     far_weight = near_weight[:, -1:] - near_weight
-    near_sum = (counts * centres).cumsum(dim=1)
+    near_sum = (counts * centers).cumsum(dim=1)
     far_sum = near_sum[:, -1:] - near_sum
     separation = (near_sum / near_weight.clamp_min(1.0) - far_sum / far_weight.clamp_min(1.0)).pow(2) * near_weight * far_weight
-    threshold = centres.gather(1, separation.argmax(dim=1, keepdim=True)).view(-1, 1, 1)
+    threshold = centers.gather(1, separation.argmax(dim=1, keepdim=True)).view(-1, 1, 1)
     return z <= threshold
 
 
 def person_pivot(points: torch.Tensor, near: torch.Tensor) -> torch.Tensor:
-    """Rotation centre (N, 1, 1, 3): the median point of the near part of each image.
+    """Rotation center (N, 1, 1, 3): the median point of the near part of each image.
 
     Rotating about the person keeps them in view, including in entry and exit
-    frames where they are not at the centre of the crop.
+    frames where they are not at the center of the crop.
     """
     return torch.stack([points[i][near[i]].median(dim=0).values for i in range(points.size(0))]).view(-1, 1, 1, 3)
 
@@ -156,7 +156,7 @@ def render_views(rgb: torch.Tensor, depth: torch.Tensor, camera: Camera, angles:
     """Render (yaw, pitch) views of a batch of images, rotating about the person.
 
     `layout` is an optional (N, 1, H, W) depth map that decides where the person
-    is: the rotation centre and which source pixels count as background when
+    is: the rotation center and which source pixels count as background when
     holes are filled. By default it is `depth` itself. Controls pass the
     image's own estimated depth here, so that a flat plane or a borrowed depth
     map differs from the estimated geometry only in the depth used for warping.
@@ -166,7 +166,7 @@ def render_views(rgb: torch.Tensor, depth: torch.Tensor, camera: Camera, angles:
     produce along object edges, and `close_iterations` closes the small gaps that
     forward warping leaves in stretched surfaces.
 
-    In colour views, gaps up to `2 * fill_rings` pixels wide are filled from nearby
+    In color views, gaps up to `2 * fill_rings` pixels wide are filled from nearby
     pixels, which avoids a speckled mix of warped and copied pixels in stretched
     regions. Wider holes take the source image where it showed background. Person
     pixels are never copied into holes, because that would leave a ghost.
@@ -174,7 +174,7 @@ def render_views(rgb: torch.Tensor, depth: torch.Tensor, camera: Camera, angles:
     batch, _, height, width = rgb.shape
     device = rgb.device
     pixels = batch * height * width
-    colours = rgb.float().permute(0, 2, 3, 1)
+    colors = rgb.float().permute(0, 2, 3, 1)
     complete, valid = prepare_depth(depth, flying_ratio)
     z = complete[:, 0]
     points = lift_points(z, camera)
@@ -201,7 +201,7 @@ def render_views(rgb: torch.Tensor, depth: torch.Tensor, camera: Camera, angles:
         winner = depth_inside <= nearest[target]
 
         canvas = torch.zeros(pixels, 3, device=device)
-        canvas[target[winner]] = colours[inside][winner]
+        canvas[target[winner]] = colors[inside][winner]
         trusted = torch.zeros(pixels, dtype=torch.bool, device=device)
         trusted[target[winner]] = valid[:, 0][inside][winner]
         z_buffer = nearest.view(batch, height, width)

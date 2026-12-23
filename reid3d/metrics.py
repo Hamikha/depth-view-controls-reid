@@ -1,4 +1,4 @@
-"""Vectorised re-ID retrieval metrics (CMC and mAP).
+"""Vectorized re-ID retrieval metrics (CMC and mAP).
 
 The whole computation is done with tensor operations, so it runs on the GPU and
 needs no per-query Python loop. `tests/test_metrics.py` checks it against a slow
@@ -27,7 +27,7 @@ class RetrievalResult:
 
 
 def cosine_similarity_matrix(query: torch.Tensor, gallery: torch.Tensor, chunk: int = 2048) -> torch.Tensor:
-    """Cosine similarity between L2-normalised query and gallery features."""
+    """Cosine similarity between L2-normalized query and gallery features."""
     query = F.normalize(query, dim=1)
     gallery = F.normalize(gallery, dim=1)
     parts = [query[i:i + chunk] @ gallery.T for i in range(0, query.size(0), chunk)]

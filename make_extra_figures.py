@@ -34,8 +34,8 @@ def gain(table, dataset, k, backbone, baseline, treated):
         return None
     differences = [b[s]["rank1"] - a[s]["rank1"] for s in shared]
     low, high = paired_interval(differences)
-    centre = mean(differences)
-    return centre, centre - low, high - centre
+    center = mean(differences)
+    return center, center - low, high - center
 
 
 def angle_figure(table, datasets, out: Path, one_row: bool = False) -> Path:
@@ -48,17 +48,17 @@ def angle_figure(table, datasets, out: Path, one_row: bool = False) -> Path:
                                 sharey=True)
     names = ["±15°", "±30°", "both", "±45°"] if one_row else [name for name, _ in ANGLE_SETS]
     for letter, axis, (dataset, k) in zip("abcdefgh", axes.flat, panels):
-        for offset, (label, source, colour, marker) in zip((-0.12, 0.12), SOURCES):
-            xs, centres, errors = [], [], []
+        for offset, (label, source, color, marker) in zip((-0.12, 0.12), SOURCES):
+            xs, centers, errors = [], [], []
             for index, (_, suffix) in enumerate(ANGLE_SETS):
                 result = gain(table, dataset, k, "resnet50", ("rgb", "real", None),
                               ("rgb", "real_synth_weak", source + suffix))
                 if result:
                     xs.append(index + offset)
-                    centres.append(result[0])
+                    centers.append(result[0])
                     errors.append(result[1:])
             if xs:
-                axis.errorbar(xs, centres, yerr=list(zip(*errors)), fmt=marker, color=colour, markersize=4,
+                axis.errorbar(xs, centers, yerr=list(zip(*errors)), fmt=marker, color=color, markersize=4,
                               capsize=2, linewidth=1.2, label=label)
         axis.axhline(0, color="black", linewidth=0.8)
         axis.set_xticks(range(len(ANGLE_SETS)), names, rotation=0 if one_row else 30,
@@ -83,17 +83,17 @@ def backbone_figure(table, datasets, out: Path) -> Path:
     figure, axes = plt.subplots(1, len(datasets), figsize=(panel_width(len(datasets)), 3.1), squeeze=False, sharey=True)
     for letter, axis, dataset in zip("abcd", axes[0], datasets):
         for backbone_label, backbone, style in BACKBONES:
-            for (source_label, source, colour, marker), offset in zip(SOURCES, (-0.03, 0.03)):
-                ks, centres, errors = [], [], []
+            for (source_label, source, color, marker), offset in zip(SOURCES, (-0.03, 0.03)):
+                ks, centers, errors = [], [], []
                 for k in KS:
                     result = gain(table, dataset, k, backbone, ("rgb", "real", None),
                                   ("rgb", "real_synth_weak", source))
                     if result:
                         ks.append(k * 10 ** (offset + (0.01 if backbone != "resnet50" else -0.01)))
-                        centres.append(result[0])
+                        centers.append(result[0])
                         errors.append(result[1:])
                 if ks:
-                    axis.errorbar(ks, centres, yerr=list(zip(*errors)), linestyle=style, color=colour, marker=marker,
+                    axis.errorbar(ks, centers, yerr=list(zip(*errors)), linestyle=style, color=color, marker=marker,
                                   markersize=4, capsize=2, linewidth=1.2,
                                   label=f"{backbone_label}, {source_label.lower()}")
         axis.axhline(0, color="black", linewidth=0.8)

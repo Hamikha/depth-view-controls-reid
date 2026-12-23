@@ -1,14 +1,18 @@
-"""Check the vectorised metrics against a slow, obviously correct reference."""
+"""Check the vectorized metrics against a slow, obviously correct reference."""
+import itertools
 import pathlib
 import sys
 
+import numpy as np
 import pytest
 import torch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "analysis"))
 
+from focal_comparisons import sign_flip_interval  # noqa: E402
 from reid3d.metrics import evaluate_similarity, fuse_similarities  # noqa: E402
-from reid3d.stats import compare_arms, sign_flip_pvalue, wilson_interval  # noqa: E402
+from reid3d.stats import TIE_TOLERANCE, compare_arms, sign_flip_pvalue, wilson_interval  # noqa: E402
 
 
 def brute_force(sim, q_pids, g_pids, q_cams, g_cams, exclude_same_camera):
@@ -88,6 +92,45 @@ def test_wilson_reproduces_paper_interval():
 def test_sign_flip_exact_values():
     assert sign_flip_pvalue([1.0] * 10) == pytest.approx(2 / 1024)
     assert sign_flip_pvalue([1.0, -1.0]) == 1.0
+
+
+def float32_percentages(counts, queries):
+    """Rank-1 as it is stored: a count over the number of queries, computed in float32."""
+    return [float(np.float32(c) / np.float32(queries)) * 100 for c in counts]
+
+
+def test_sign_flip_counts_exact_ties_of_stored_percentages():
+    # Ten splits with 89 queries. In whole queries the differences sum to -24, and 32 of the
+    # 1,024 sign patterns reach a sum at least that far from zero. Float noise must not hide ties.
+    differences = [-3, -1, -4, -8, -1, 1, 1, -3, -1, -5]
+    base = [60, 61, 55, 58, 70, 71, 66, 64, 63, 59]
+    stored = [t - b for t, b in zip(float32_percentages([b + d for b, d in zip(base, differences)], 89),
+                                    float32_percentages(base, 89))]
+    assert sign_flip_pvalue([float(d) for d in differences]) == 32 / 1024
+    assert sign_flip_pvalue(stored) == 32 / 1024
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_sign_flip_agrees_with_whole_query_counts(seed):
+    rng = np.random.default_rng(seed)
+    base = rng.integers(20, 100, 10)
+    treatment = base + rng.integers(-6, 9, 10)
+    whole = [int(t - b) for t, b in zip(treatment, base)]
+    stored = [t - b for t, b in zip(float32_percentages(treatment, 150), float32_percentages(base, 150))]
+    observed = abs(sum(whole))
+    hits = sum(abs(sum(s * d for s, d in zip(signs, whole))) >= observed
+               for signs in itertools.product((1, -1), repeat=10))
+    assert sign_flip_pvalue(stored) == hits / 1024
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_sign_flip_interval_is_where_the_test_stops_rejecting(seed):
+    values = list(np.random.default_rng(seed).normal(1.0, 3.0, 10))
+    low, high = sign_flip_interval(values)
+    step = 2 * TIE_TOLERANCE  # wider than the tolerance of the test itself
+    inside, outside = [low + step, high - step], [low - step, high + step]
+    assert all(sign_flip_pvalue([v - shift for v in values]) >= 0.05 for shift in inside)
+    assert all(sign_flip_pvalue([v - shift for v in values]) < 0.05 for shift in outside)
 
 
 def test_gate_needs_a_real_consistent_gain():

@@ -61,8 +61,8 @@ def crop_person(panel: Image.Image, person: int, sources: list[str], titles: lis
     draw = ImageDraw.Draw(out)
     column_width = tiles.width / len(titles)
     for index, title in enumerate(titles):
-        centre = label_width + (index + 0.5) * column_width
-        draw.text((centre, NEW_HEADER // 2), title, fill="black", font=font(size), anchor="mm")
+        center = label_width + (index + 0.5) * column_width
+        draw.text((center, NEW_HEADER // 2), title, fill="black", font=font(size), anchor="mm")
     for index, source in enumerate(sources):
         middle = NEW_HEADER + index * pitch + tile_height // 2
         label = READABLE.get(source, source)

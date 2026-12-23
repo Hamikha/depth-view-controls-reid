@@ -1,6 +1,6 @@
 """Data-protocol checks and an end-to-end run on small synthetic images.
 
-The fake dataset gives each identity a distinct colour and stripe pattern, so a
+The fake dataset gives each identity a distinct color and stripe pattern, so a
 working pipeline must score far above chance and a broken one will not.
 """
 import pathlib
@@ -20,14 +20,14 @@ from reid3d.train import Config, run_condition  # noqa: E402
 def make_fake_prid(root: pathlib.Path, persons: int = 24, frames: int = 30) -> pathlib.Path:
     rng = np.random.default_rng(0)
     for pid in range(1, persons + 1):
-        colour = rng.integers(40, 215, 3)
+        color = rng.integers(40, 215, 3)
         stripe = rng.integers(40, 215, 3)
         period = int(rng.integers(6, 22))
         for cam, name in enumerate(("cam_a", "cam_b")):
             folder = root / "multi_shot" / name / f"person_{pid:04d}"
             folder.mkdir(parents=True)
             for frame in range(frames):
-                image = np.tile(colour, (128, 64, 1)).astype(np.int16)
+                image = np.tile(color, (128, 64, 1)).astype(np.int16)
                 image[(np.arange(128) % period) < period // 2] = stripe
                 image += rng.integers(-18, 18, image.shape) + 10 * cam
                 Image.fromarray(np.clip(image, 0, 255).astype(np.uint8)).save(folder / f"{frame:04d}.png")
@@ -92,17 +92,17 @@ def test_synthetic_arm_requires_renders(fake_root):
 def make_fake_tvrid(root: pathlib.Path, persons: int = 12) -> pathlib.Path:
     rng = np.random.default_rng(1)
     for pid in range(persons):
-        colour = rng.integers(40, 215, 3)
+        color = rng.integers(40, 215, 3)
         height_mm = int(rng.integers(900, 2400))
         for camera in ("flat", "upward"):
             for passage in ("passage1", "passage2"):
                 folder = root / "train" / f"{pid:04d}" / camera / passage
                 folder.mkdir(parents=True)
                 for frame in range(6):
-                    rgb = np.tile(colour, (64, 64, 1)) + rng.integers(-15, 15, (64, 64, 3))
+                    rgb = np.tile(color, (64, 64, 1)) + rng.integers(-15, 15, (64, 64, 3))
                     Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(folder / f"t{frame}_RGB.png")
                     depth = np.full((64, 64), height_mm, np.uint16) + rng.integers(0, 30, (64, 64)).astype(np.uint16)
-                    depth[(np.arange(64) % (4 + pid)) < 2] += 400  # identity cue that survives normalisation
+                    depth[(np.arange(64) % (4 + pid)) < 2] += 400  # identity cue that survives normalization
                     depth[:6, :6] = 0  # invalid pixels, as in a real sensor
                     Image.fromarray(depth).save(folder / f"t{frame}_depth.png")
     return root

@@ -46,10 +46,10 @@ tvrid res=full k=1                1500  rgbe30/real_aug                1   91.7 
 Q2: measured against estimated depth as the input (rank1, 0 comparisons)
   No matching runs with at least two shared splits.
 
-Q2: colour fused with depth against colour alone (rank1, 0 comparisons)
+Q2: color fused with depth against color alone (rank1, 0 comparisons)
   No matching runs with at least two shared splits.
 
-Q2: rendered views added to colour (rank1, 0 comparisons)
+Q2: rendered views added to color (rank1, 0 comparisons)
   No matching runs with at least two shared splits.
 
 Q2: rendered views added to depth inputs (rank1, 0 comparisons)

@@ -1,4 +1,4 @@
-"""Tests for the controls a referee asked for: matched flat views, shuffled depth and a 2D perspective warp."""
+"""Tests for the controls a referee asked for: matched flat views, shuffled depth, and a 2D perspective warp."""
 from __future__ import annotations
 
 import json
@@ -22,7 +22,7 @@ from test_proposed_study import (DEVICE, fake_depth_model, fake_prid, fake_tvrid
 
 
 def person_scene():
-    """A bright person left of centre, nearer than the background."""
+    """A bright person left of center, nearer than the background."""
     rgb = torch.full((1, 3, 64, 48), 60, dtype=torch.uint8)
     rgb[:, :, 8:56, 6:22] = 220
     depth = torch.full((1, 1, 64, 48), 1.3)
@@ -63,6 +63,18 @@ def test_shuffled_depth_is_borrowed_from_another_frame():
     borrowed = render_views.donors(paths)
     assert sorted(borrowed) == sorted(paths) and all(a != b for a, b in zip(paths, borrowed))
     assert render_views.donors(paths) == borrowed  # the same pairs every time
+
+
+def test_donor_shares_count_the_same_person_from_the_other_camera():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "analysis"))
+    import shuffled_donors
+    # One frame per person and camera: half the sorted list away lies the same person in the other camera.
+    tracklets = [D.Tracklet(pid, cam, [pathlib.Path(f"cam_{'ab'[cam]}/person_{pid}/0.png")])
+                 for pid in range(1, 9) for cam in (0, 1)]
+    result = shuffled_donors.shares(tracklets)
+    assert result["frames"] == 16
+    for k in shuffled_donors.IMAGES:
+        assert result[k] == {"same person": 100.0, "same person and camera": 0.0, "test identity": 0.0}
 
 
 def test_matched_flat_and_shuffled_views_are_rendered_and_found_by_training(tmp_path, fake_tvrid):
@@ -132,7 +144,7 @@ def test_fix_stage_plans_the_controls(tmp_path, fake_prid, monkeypatch, capsys):
     run_paper.main(["--stage", "fix", "--prid", str(fake_prid), "--work", str(tmp_path / "w"),
                     "--results", str(tmp_path / "r"), "--splits", "0"])
     # per split: matched flat 3 arms x 4 k, shuffled 2 arms x 2 k, perspective 2 arms x 4 k,
-    # matched flat angles 2 arms x 3 sets x 2 k, DINOv2 matched flat 2 arms x 4 k and perspective 1 arm x 4 k
+    # matched flat angles 2 arms x 3 sets x 2 k, DINOv2 matched flat 2 arms x 4 k, and DINOv2 perspective 1 arm x 4 k
     assert "Planned trainings: 48" in capsys.readouterr().out
     renders = [c for c in calls if c[1].endswith("render_views.py")]
     geometries = sorted(c[c.index("--geometry") + 1] for c in renders)

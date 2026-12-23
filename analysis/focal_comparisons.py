@@ -8,7 +8,7 @@ For each comparison, from the per-split result files:
   - the Nadeau-Bengio corrected resampled t interval and test, which accounts for the overlap
     of training and test identities between random splits (variance factor 1/J + n_test/n_train);
   - the 95% interval obtained by inverting the sign-flip test (values d0 for which the test
-    applied to the differences minus d0 gives p >= 0.05).
+    applied to the differences minus d0 gives p >= 0.05), computed exactly.
 
     python analysis/focal_comparisons.py results > analysis/focal_comparisons_output_v5.txt
 
@@ -16,6 +16,7 @@ Reads result files only; writes nothing except to standard output.
 """
 from __future__ import annotations
 
+import itertools
 import math
 import sys
 from pathlib import Path
@@ -55,13 +56,13 @@ FAMILIES = {
 
 
 def t_quantile_two_sided(t: float, df: int) -> float:
-    """Two-sided p-value of Student's t via the regularised incomplete beta function."""
+    """Two-sided p-value of Student's t via the regularized incomplete beta function."""
     x = df / (df + t * t)
     return betainc(df / 2, 0.5, x)
 
 
 def betainc(a: float, b: float, x: float) -> float:
-    """Regularised incomplete beta I_x(a, b) by continued fraction (Numerical Recipes)."""
+    """Regularized incomplete beta I_x(a, b) by continued fraction (Numerical Recipes)."""
     if x <= 0:
         return 0.0
     if x >= 1:
@@ -84,22 +85,26 @@ def betainc(a: float, b: float, x: float) -> float:
 
 
 def nadeau_bengio(differences: list[float], n_train: int, n_test: int) -> tuple[float, float, float, float]:
-    """Corrected resampled t: interval, t statistic and two-sided p (df = J - 1)."""
+    """Corrected resampled t: interval, t statistic, and two-sided p (df = J - 1)."""
     j = len(differences)
-    centre, s = mean(differences), stdev(differences)
+    center, s = mean(differences), stdev(differences)
     se = math.sqrt((1 / j + n_test / n_train) * s * s)
     half = T_975[j - 1] * se
-    t = centre / se if se > 0 else float("inf")
-    return centre - half, centre + half, t, t_quantile_two_sided(t, j - 1)
+    t = center / se if se > 0 else float("inf")
+    return center - half, center + half, t, t_quantile_two_sided(t, j - 1)
 
 
-def sign_flip_interval(differences: list[float], step: float = 0.01) -> tuple[float, float]:
-    """95% interval by inverting the exact sign-flip test on a grid of shifts."""
-    centre = mean(differences)
-    span = max(differences) - min(differences) + 1.0
-    grid = [centre - span + i * step for i in range(int(2 * span / step) + 1)]
-    kept = [d0 for d0 in grid if sign_flip_pvalue([d - d0 for d in differences]) >= 0.05]
-    return min(kept), max(kept)
+def sign_flip_interval(differences: list[float], alpha: float = 0.05) -> tuple[float, float]:
+    """95% interval by inverting the exact sign-flip test, without a grid search.
+
+    For a shift above the mean, 2 * (1 + m) of the 2**n sign patterns are at least as extreme as
+    the observed one, where m is the number of non-empty subsets of the differences whose mean is
+    at least the shift. The limits are therefore order statistics of the 2**n - 1 subset means.
+    """
+    n = len(differences)
+    means = sorted(sum(c) / len(c) for r in range(1, n + 1) for c in itertools.combinations(differences, r))
+    rank = math.ceil(alpha * 2 ** n / 2) - 1  # smallest m with 2 * (1 + m) / 2**n >= alpha
+    return means[rank - 1], means[-rank]
 
 
 def main(results: Path) -> None:

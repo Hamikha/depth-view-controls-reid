@@ -140,149 +140,149 @@ tvrid res=full k=10               1500  rgbe20/real_aug               10   98.8 
 tvrid res=full k=10               1500  rgbe30/real_aug               10   98.9 +/-  0.4 100.0 +/-  0.0  98.9 +/-  0.4 
 
 Q2: measured against estimated depth as the input (rank1, 8 comparisons)
-  tvrid res=64 k=1               est_depth/real_aug   -> depth/real_aug              17.2 ->  16.5 (diff  -0.7, p=0.385, Holm p=0.398, n=10) fail
-  tvrid res=64 k=2               est_depth/real_aug   -> depth/real_aug              23.0 ->  21.2 (diff  -1.8, p=0.199, Holm p=0.398, n=10) fail
-  tvrid res=64 k=5               est_depth/real_aug   -> depth/real_aug              34.0 ->  29.6 (diff  -4.4, p=0.014, Holm p=0.041, n=10) fail
-  tvrid res=64 k=10              est_depth/real_aug   -> depth/real_aug              41.5 ->  34.9 (diff  -6.6, p=0.004, Holm p=0.016, n=10) fail
-  tvrid res=full k=1             est_depth/real_aug   -> depth/real_aug              29.1 ->  21.8 (diff  -7.3, p=0.002, Holm p=0.016, n=10) fail
-  tvrid res=full k=2             est_depth/real_aug   -> depth/real_aug              36.4 ->  25.5 (diff -10.8, p=0.002, Holm p=0.016, n=10) fail
-  tvrid res=full k=5             est_depth/real_aug   -> depth/real_aug              49.7 ->  34.7 (diff -15.0, p=0.002, Holm p=0.016, n=10) fail
-  tvrid res=full k=10            est_depth/real_aug   -> depth/real_aug              62.1 ->  41.9 (diff -20.2, p=0.002, Holm p=0.016, n=10) fail
+  tvrid res=64 k=1               est_depth/real_aug   -> depth/real_aug              17.2 ->  16.5 (diff  -0.7, 95% CI [-2.4, +1.0], p=0.385, Holm p=0.410, n=10) fail
+  tvrid res=64 k=2               est_depth/real_aug   -> depth/real_aug              23.0 ->  21.2 (diff  -1.8, 95% CI [-4.7, +1.1], p=0.205, Holm p=0.410, n=10) fail
+  tvrid res=64 k=5               est_depth/real_aug   -> depth/real_aug              34.0 ->  29.6 (diff  -4.4, 95% CI [-7.7, -1.0], p=0.014, Holm p=0.041, n=10) fail
+  tvrid res=64 k=10              est_depth/real_aug   -> depth/real_aug              41.5 ->  34.9 (diff  -6.6, 95% CI [-9.4, -3.9], p=0.004, Holm p=0.016, n=10) fail
+  tvrid res=full k=1             est_depth/real_aug   -> depth/real_aug              29.1 ->  21.8 (diff  -7.3, 95% CI [-9.1, -5.5], p=0.002, Holm p=0.016, n=10) fail
+  tvrid res=full k=2             est_depth/real_aug   -> depth/real_aug              36.4 ->  25.5 (diff -10.8, 95% CI [-13.3, -8.4], p=0.002, Holm p=0.016, n=10) fail
+  tvrid res=full k=5             est_depth/real_aug   -> depth/real_aug              49.7 ->  34.7 (diff -15.0, 95% CI [-19.6, -10.4], p=0.002, Holm p=0.016, n=10) fail
+  tvrid res=full k=10            est_depth/real_aug   -> depth/real_aug              62.1 ->  41.9 (diff -20.2, 95% CI [-22.4, -18.0], p=0.002, Holm p=0.016, n=10) fail
 
-Q2: colour fused with depth against colour alone (rank1, 64 comparisons)
-  tvrid res=64 k=1               rgb/real_aug         -> rgbd/real_aug               90.9 ->  88.0 (diff  -2.9, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=1               rgb/real_aug         -> rgbd10/real_aug             90.9 ->  90.8 (diff  -0.1, p=0.574, Holm p=1.000, n=10) fail
-  tvrid res=64 k=1               rgb/real_aug         -> rgbd20/real_aug             90.9 ->  90.7 (diff  -0.2, p=0.371, Holm p=1.000, n=10) fail
-  tvrid res=64 k=1               rgb/real_aug         -> rgbd30/real_aug             90.9 ->  90.4 (diff  -0.5, p=0.086, Holm p=1.000, n=10) fail
-  tvrid res=64 k=1               rgb/real_aug         -> rgbe/real_aug               90.9 ->  80.3 (diff -10.6, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=1               rgb/real_aug         -> rgbe10/real_aug             90.9 ->  90.6 (diff  -0.3, p=0.359, Holm p=1.000, n=10) fail
-  tvrid res=64 k=1               rgb/real_aug         -> rgbe20/real_aug             90.9 ->  89.9 (diff  -1.0, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=1               rgb/real_aug         -> rgbe30/real_aug             90.9 ->  87.9 (diff  -3.0, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgbd/real_aug               94.8 ->  92.2 (diff  -2.5, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgbd10/real_aug             94.8 ->  94.9 (diff  +0.1, p=0.117, Holm p=1.000, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgbd20/real_aug             94.8 ->  94.7 (diff  -0.1, p=0.527, Holm p=1.000, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgbd30/real_aug             94.8 ->  94.3 (diff  -0.5, p=0.023, Holm p=1.000, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgbe/real_aug               94.8 ->  90.4 (diff  -4.4, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgbe10/real_aug             94.8 ->  94.9 (diff  +0.1, p=0.289, Holm p=1.000, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgbe20/real_aug             94.8 ->  94.6 (diff  -0.2, p=0.391, Holm p=1.000, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgbe30/real_aug             94.8 ->  94.0 (diff  -0.8, p=0.020, Holm p=0.879, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgbd/real_aug               96.9 ->  95.0 (diff  -2.0, p=0.004, Holm p=0.207, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgbd10/real_aug             96.9 ->  97.0 (diff  +0.1, p=0.125, Holm p=1.000, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgbd20/real_aug             96.9 ->  97.1 (diff  +0.1, p=0.254, Holm p=1.000, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgbd30/real_aug             96.9 ->  96.9 (diff  -0.1, p=0.771, Holm p=1.000, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgbe/real_aug               96.9 ->  93.7 (diff  -3.2, p=0.004, Holm p=0.207, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgbe10/real_aug             96.9 ->  97.3 (diff  +0.4, p=0.021, Holm p=0.945, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgbe20/real_aug             96.9 ->  97.4 (diff  +0.4, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgbe30/real_aug             96.9 ->  96.7 (diff  -0.2, p=0.500, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgbd/real_aug               98.5 ->  97.1 (diff  -1.3, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgbd10/real_aug             98.5 ->  98.5 (diff  +0.1, p=0.438, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgbd20/real_aug             98.5 ->  98.5 (diff  +0.1, p=0.604, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgbd30/real_aug             98.5 ->  98.3 (diff  -0.2, p=0.297, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgbe/real_aug               98.5 ->  96.3 (diff  -2.2, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgbe10/real_aug             98.5 ->  98.7 (diff  +0.2, p=0.031, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgbe20/real_aug             98.5 ->  98.7 (diff  +0.3, p=0.047, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgbe30/real_aug             98.5 ->  98.3 (diff  -0.2, p=0.246, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgbd/real_aug               92.1 ->  89.5 (diff  -2.6, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgbd10/real_aug             92.1 ->  92.1 (diff  -0.0, p=0.951, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgbd20/real_aug             92.1 ->  91.9 (diff  -0.3, p=0.109, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgbd30/real_aug             92.1 ->  91.7 (diff  -0.4, p=0.133, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgbe/real_aug               92.1 ->  90.1 (diff  -2.0, p=0.010, Holm p=0.469, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgbe10/real_aug             92.1 ->  92.5 (diff  +0.3, p=0.041, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgbe20/real_aug             92.1 ->  92.5 (diff  +0.4, p=0.070, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgbe30/real_aug             92.1 ->  92.1 (diff  -0.0, p=0.965, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgbd/real_aug               96.0 ->  94.0 (diff  -1.9, p=0.002, Holm p=0.125, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgbd10/real_aug             96.0 ->  95.9 (diff  -0.1, p=0.711, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgbd20/real_aug             96.0 ->  95.8 (diff  -0.1, p=0.371, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgbd30/real_aug             96.0 ->  95.4 (diff  -0.6, p=0.023, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgbe/real_aug               96.0 ->  94.9 (diff  -1.0, p=0.004, Holm p=0.207, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgbe10/real_aug             96.0 ->  96.0 (diff  -0.0, p=0.977, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgbe20/real_aug             96.0 ->  96.1 (diff  +0.1, p=0.254, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgbe30/real_aug             96.0 ->  96.0 (diff  +0.1, p=0.625, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgbd/real_aug               97.4 ->  95.4 (diff  -2.0, p=0.004, Holm p=0.207, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgbd10/real_aug             97.4 ->  97.4 (diff  +0.0, p=0.834, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgbd20/real_aug             97.4 ->  97.3 (diff  -0.1, p=0.723, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgbd30/real_aug             97.4 ->  97.1 (diff  -0.3, p=0.133, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgbe/real_aug               97.4 ->  96.5 (diff  -0.9, p=0.033, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgbe10/real_aug             97.4 ->  97.6 (diff  +0.2, p=0.023, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgbe20/real_aug             97.4 ->  97.8 (diff  +0.4, p=0.010, Holm p=0.469, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgbe30/real_aug             97.4 ->  97.8 (diff  +0.3, p=0.070, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgbd/real_aug               98.5 ->  97.4 (diff  -1.1, p=0.006, Holm p=0.287, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgbd10/real_aug             98.5 ->  98.5 (diff  -0.0, p=1.000, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgbd20/real_aug             98.5 ->  98.5 (diff  -0.0, p=0.926, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgbd30/real_aug             98.5 ->  98.2 (diff  -0.3, p=0.230, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgbe/real_aug               98.5 ->  98.4 (diff  -0.1, p=0.596, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgbe10/real_aug             98.5 ->  98.7 (diff  +0.1, p=0.016, Holm p=0.719, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgbe20/real_aug             98.5 ->  98.8 (diff  +0.3, p=0.031, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgbe30/real_aug             98.5 ->  98.9 (diff  +0.3, p=0.078, Holm p=1.000, n=10) fail
+Q2: color fused with depth against color alone (rank1, 64 comparisons)
+  tvrid res=64 k=1               rgb/real_aug         -> rgbd/real_aug               90.9 ->  88.0 (diff  -2.9, 95% CI [-3.5, -2.3], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=64 k=1               rgb/real_aug         -> rgbd10/real_aug             90.9 ->  90.8 (diff  -0.1, 95% CI [-0.5, +0.3], p=0.582, Holm p=1.000, n=10) fail
+  tvrid res=64 k=1               rgb/real_aug         -> rgbd20/real_aug             90.9 ->  90.7 (diff  -0.2, 95% CI [-0.7, +0.3], p=0.379, Holm p=1.000, n=10) fail
+  tvrid res=64 k=1               rgb/real_aug         -> rgbd30/real_aug             90.9 ->  90.4 (diff  -0.5, 95% CI [-1.0, +0.1], p=0.086, Holm p=1.000, n=10) fail
+  tvrid res=64 k=1               rgb/real_aug         -> rgbe/real_aug               90.9 ->  80.3 (diff -10.6, 95% CI [-12.4, -8.8], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=64 k=1               rgb/real_aug         -> rgbe10/real_aug             90.9 ->  90.6 (diff  -0.3, 95% CI [-1.0, +0.4], p=0.373, Holm p=1.000, n=10) fail
+  tvrid res=64 k=1               rgb/real_aug         -> rgbe20/real_aug             90.9 ->  89.9 (diff  -1.0, 95% CI [-1.8, -0.2], p=0.004, Holm p=0.211, n=10) fail
+  tvrid res=64 k=1               rgb/real_aug         -> rgbe30/real_aug             90.9 ->  87.9 (diff  -3.0, 95% CI [-4.2, -1.8], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgbd/real_aug               94.8 ->  92.2 (diff  -2.5, 95% CI [-3.3, -1.8], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgbd10/real_aug             94.8 ->  94.9 (diff  +0.1, 95% CI [-0.0, +0.3], p=0.125, Holm p=1.000, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgbd20/real_aug             94.8 ->  94.7 (diff  -0.1, 95% CI [-0.3, +0.1], p=0.562, Holm p=1.000, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgbd30/real_aug             94.8 ->  94.3 (diff  -0.5, 95% CI [-0.8, -0.1], p=0.025, Holm p=1.000, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgbe/real_aug               94.8 ->  90.4 (diff  -4.4, 95% CI [-5.0, -3.7], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgbe10/real_aug             94.8 ->  94.9 (diff  +0.1, 95% CI [-0.1, +0.3], p=0.324, Holm p=1.000, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgbe20/real_aug             94.8 ->  94.6 (diff  -0.2, 95% CI [-0.6, +0.2], p=0.406, Holm p=1.000, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgbe30/real_aug             94.8 ->  94.0 (diff  -0.8, 95% CI [-1.4, -0.2], p=0.020, Holm p=0.879, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgbd/real_aug               96.9 ->  95.0 (diff  -2.0, 95% CI [-2.8, -1.1], p=0.004, Holm p=0.211, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgbd10/real_aug             96.9 ->  97.0 (diff  +0.1, 95% CI [-0.0, +0.2], p=0.242, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgbd20/real_aug             96.9 ->  97.1 (diff  +0.1, 95% CI [-0.2, +0.5], p=0.375, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgbd30/real_aug             96.9 ->  96.9 (diff  -0.1, 95% CI [-0.6, +0.5], p=0.783, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgbe/real_aug               96.9 ->  93.7 (diff  -3.2, 95% CI [-4.5, -2.0], p=0.004, Holm p=0.211, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgbe10/real_aug             96.9 ->  97.3 (diff  +0.4, 95% CI [+0.1, +0.7], p=0.029, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgbe20/real_aug             96.9 ->  97.4 (diff  +0.4, 95% CI [+0.2, +0.6], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgbe30/real_aug             96.9 ->  96.7 (diff  -0.2, 95% CI [-0.8, +0.4], p=0.500, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgbd/real_aug               98.5 ->  97.1 (diff  -1.3, 95% CI [-2.1, -0.6], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgbd10/real_aug             98.5 ->  98.5 (diff  +0.1, 95% CI [-0.1, +0.3], p=0.500, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgbd20/real_aug             98.5 ->  98.5 (diff  +0.1, 95% CI [-0.2, +0.3], p=0.746, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgbd30/real_aug             98.5 ->  98.3 (diff  -0.2, 95% CI [-0.5, +0.2], p=0.312, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgbe/real_aug               98.5 ->  96.3 (diff  -2.2, 95% CI [-3.2, -1.2], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgbe10/real_aug             98.5 ->  98.7 (diff  +0.2, 95% CI [+0.0, +0.4], p=0.031, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgbe20/real_aug             98.5 ->  98.7 (diff  +0.3, 95% CI [+0.0, +0.6], p=0.055, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgbe30/real_aug             98.5 ->  98.3 (diff  -0.2, 95% CI [-0.5, +0.1], p=0.248, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgbd/real_aug               92.1 ->  89.5 (diff  -2.6, 95% CI [-3.6, -1.7], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgbd10/real_aug             92.1 ->  92.1 (diff  -0.0, 95% CI [-0.3, +0.3], p=1.000, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgbd20/real_aug             92.1 ->  91.9 (diff  -0.3, 95% CI [-0.6, +0.1], p=0.129, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgbd30/real_aug             92.1 ->  91.7 (diff  -0.4, 95% CI [-1.0, +0.1], p=0.172, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgbe/real_aug               92.1 ->  90.1 (diff  -2.0, 95% CI [-3.2, -0.8], p=0.012, Holm p=0.551, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgbe10/real_aug             92.1 ->  92.5 (diff  +0.3, 95% CI [+0.0, +0.6], p=0.047, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgbe20/real_aug             92.1 ->  92.5 (diff  +0.4, 95% CI [-0.1, +0.8], p=0.070, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgbe30/real_aug             92.1 ->  92.1 (diff  -0.0, 95% CI [-0.7, +0.7], p=1.000, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgbd/real_aug               96.0 ->  94.0 (diff  -1.9, 95% CI [-2.5, -1.4], p=0.002, Holm p=0.125, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgbd10/real_aug             96.0 ->  95.9 (diff  -0.1, 95% CI [-0.3, +0.2], p=0.715, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgbd20/real_aug             96.0 ->  95.8 (diff  -0.1, 95% CI [-0.4, +0.2], p=0.438, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgbd30/real_aug             96.0 ->  95.4 (diff  -0.6, 95% CI [-1.0, -0.1], p=0.029, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgbe/real_aug               96.0 ->  94.9 (diff  -1.0, 95% CI [-1.5, -0.6], p=0.004, Holm p=0.211, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgbe10/real_aug             96.0 ->  96.0 (diff  -0.0, 95% CI [-0.2, +0.2], p=1.000, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgbe20/real_aug             96.0 ->  96.1 (diff  +0.1, 95% CI [-0.1, +0.3], p=0.320, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgbe30/real_aug             96.0 ->  96.0 (diff  +0.1, 95% CI [-0.2, +0.3], p=0.760, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgbd/real_aug               97.4 ->  95.4 (diff  -2.0, 95% CI [-2.6, -1.4], p=0.004, Holm p=0.211, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgbd10/real_aug             97.4 ->  97.4 (diff  +0.0, 95% CI [-0.2, +0.3], p=0.893, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgbd20/real_aug             97.4 ->  97.3 (diff  -0.1, 95% CI [-0.5, +0.3], p=0.750, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgbd30/real_aug             97.4 ->  97.1 (diff  -0.3, 95% CI [-0.8, +0.1], p=0.145, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgbe/real_aug               97.4 ->  96.5 (diff  -0.9, 95% CI [-1.6, -0.1], p=0.033, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgbe10/real_aug             97.4 ->  97.6 (diff  +0.2, 95% CI [+0.1, +0.4], p=0.025, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgbe20/real_aug             97.4 ->  97.8 (diff  +0.4, 95% CI [+0.1, +0.7], p=0.010, Holm p=0.469, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgbe30/real_aug             97.4 ->  97.8 (diff  +0.3, 95% CI [-0.0, +0.7], p=0.082, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgbd/real_aug               98.5 ->  97.4 (diff  -1.1, 95% CI [-1.7, -0.5], p=0.008, Holm p=0.383, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgbd10/real_aug             98.5 ->  98.5 (diff  -0.0, 95% CI [-0.2, +0.1], p=1.000, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgbd20/real_aug             98.5 ->  98.5 (diff  -0.0, 95% CI [-0.3, +0.2], p=1.000, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgbd30/real_aug             98.5 ->  98.2 (diff  -0.3, 95% CI [-0.7, +0.2], p=0.236, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgbe/real_aug               98.5 ->  98.4 (diff  -0.1, 95% CI [-0.7, +0.5], p=0.650, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgbe10/real_aug             98.5 ->  98.7 (diff  +0.1, 95% CI [+0.0, +0.3], p=0.016, Holm p=0.719, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgbe20/real_aug             98.5 ->  98.8 (diff  +0.3, 95% CI [+0.0, +0.6], p=0.031, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgbe30/real_aug             98.5 ->  98.9 (diff  +0.3, 95% CI [-0.0, +0.7], p=0.078, Holm p=1.000, n=10) fail
 
-Q2: rendered views added to colour (rank1, 24 comparisons)
-  tvrid res=64 k=1               rgb/real_aug         -> rgb/real_synth/estimated    90.9 ->  91.8 (diff  +0.9, p=0.053, Holm p=0.633, n=10) fail
-  tvrid res=64 k=1               rgb/real_aug         -> rgb/real_synth/flat         90.9 ->  93.6 (diff  +2.7, p=0.002, Holm p=0.047, n=10) PASS
-  tvrid res=64 k=1               rgb/real_aug         -> rgb/real_synth/measured     90.9 ->  92.7 (diff  +1.8, p=0.004, Holm p=0.074, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgb/real_synth/estimated    94.8 ->  94.6 (diff  -0.1, p=0.760, Holm p=1.000, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgb/real_synth/flat         94.8 ->  95.4 (diff  +0.6, p=0.207, Holm p=1.000, n=10) fail
-  tvrid res=64 k=2               rgb/real_aug         -> rgb/real_synth/measured     94.8 ->  95.0 (diff  +0.2, p=0.602, Holm p=1.000, n=10) fail
-  tvrid res=64 k=5               rgb/real_aug         -> rgb/real_synth/estimated    96.9 ->  97.8 (diff  +0.8, p=0.012, Holm p=0.176, n=10) PASS
-  tvrid res=64 k=5               rgb/real_aug         -> rgb/real_synth/flat         96.9 ->  97.9 (diff  +1.0, p=0.002, Holm p=0.047, n=10) PASS
-  tvrid res=64 k=5               rgb/real_aug         -> rgb/real_synth/measured     96.9 ->  97.8 (diff  +0.9, p=0.006, Holm p=0.100, n=10) PASS
-  tvrid res=64 k=10              rgb/real_aug         -> rgb/real_synth/estimated    98.5 ->  98.7 (diff  +0.2, p=0.242, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgb/real_synth/flat         98.5 ->  98.6 (diff  +0.1, p=0.324, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_aug         -> rgb/real_synth/measured     98.5 ->  98.8 (diff  +0.3, p=0.086, Holm p=0.859, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgb/real_synth/estimated    92.1 ->  93.8 (diff  +1.6, p=0.002, Holm p=0.047, n=10) fail
-  tvrid res=full k=1             rgb/real_aug         -> rgb/real_synth/flat         92.1 ->  94.7 (diff  +2.6, p=0.002, Holm p=0.047, n=10) PASS
-  tvrid res=full k=1             rgb/real_aug         -> rgb/real_synth/measured     92.1 ->  94.6 (diff  +2.5, p=0.002, Holm p=0.047, n=10) PASS
-  tvrid res=full k=2             rgb/real_aug         -> rgb/real_synth/estimated    96.0 ->  95.9 (diff  -0.1, p=0.883, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgb/real_synth/flat         96.0 ->  96.4 (diff  +0.5, p=0.105, Holm p=0.949, n=10) fail
-  tvrid res=full k=2             rgb/real_aug         -> rgb/real_synth/measured     96.0 ->  96.2 (diff  +0.3, p=0.443, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgb/real_synth/estimated    97.4 ->  98.2 (diff  +0.8, p=0.006, Holm p=0.100, n=10) PASS
-  tvrid res=full k=5             rgb/real_aug         -> rgb/real_synth/flat         97.4 ->  98.0 (diff  +0.6, p=0.055, Holm p=0.633, n=10) fail
-  tvrid res=full k=5             rgb/real_aug         -> rgb/real_synth/measured     97.4 ->  98.3 (diff  +0.9, p=0.004, Holm p=0.074, n=10) PASS
-  tvrid res=full k=10            rgb/real_aug         -> rgb/real_synth/estimated    98.5 ->  99.0 (diff  +0.5, p=0.012, Holm p=0.176, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgb/real_synth/flat         98.5 ->  98.7 (diff  +0.2, p=0.449, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_aug         -> rgb/real_synth/measured     98.5 ->  99.1 (diff  +0.6, p=0.020, Holm p=0.254, n=10) fail
+Q2: rendered views added to color (rank1, 24 comparisons)
+  tvrid res=64 k=1               rgb/real_aug         -> rgb/real_synth/estimated    90.9 ->  91.8 (diff  +0.9, 95% CI [+0.0, +1.7], p=0.062, Holm p=0.688, n=10) fail
+  tvrid res=64 k=1               rgb/real_aug         -> rgb/real_synth/flat         90.9 ->  93.6 (diff  +2.7, 95% CI [+2.1, +3.2], p=0.002, Holm p=0.047, n=10) PASS
+  tvrid res=64 k=1               rgb/real_aug         -> rgb/real_synth/measured     90.9 ->  92.7 (diff  +1.8, 95% CI [+0.9, +2.7], p=0.004, Holm p=0.074, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgb/real_synth/estimated    94.8 ->  94.6 (diff  -0.1, 95% CI [-1.1, +0.8], p=0.777, Holm p=1.000, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgb/real_synth/flat         94.8 ->  95.4 (diff  +0.6, 95% CI [-0.4, +1.6], p=0.211, Holm p=1.000, n=10) fail
+  tvrid res=64 k=2               rgb/real_aug         -> rgb/real_synth/measured     94.8 ->  95.0 (diff  +0.2, 95% CI [-0.7, +1.2], p=0.617, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               rgb/real_aug         -> rgb/real_synth/estimated    96.9 ->  97.8 (diff  +0.8, 95% CI [+0.3, +1.4], p=0.016, Holm p=0.219, n=10) PASS
+  tvrid res=64 k=5               rgb/real_aug         -> rgb/real_synth/flat         96.9 ->  97.9 (diff  +1.0, 95% CI [+0.5, +1.5], p=0.002, Holm p=0.047, n=10) PASS
+  tvrid res=64 k=5               rgb/real_aug         -> rgb/real_synth/measured     96.9 ->  97.8 (diff  +0.9, 95% CI [+0.4, +1.3], p=0.006, Holm p=0.105, n=10) PASS
+  tvrid res=64 k=10              rgb/real_aug         -> rgb/real_synth/estimated    98.5 ->  98.7 (diff  +0.2, 95% CI [-0.2, +0.7], p=0.266, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgb/real_synth/flat         98.5 ->  98.6 (diff  +0.1, 95% CI [-0.2, +0.5], p=0.393, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_aug         -> rgb/real_synth/measured     98.5 ->  98.8 (diff  +0.3, 95% CI [-0.1, +0.8], p=0.102, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgb/real_synth/estimated    92.1 ->  93.8 (diff  +1.6, 95% CI [+0.8, +2.4], p=0.002, Holm p=0.047, n=10) fail
+  tvrid res=full k=1             rgb/real_aug         -> rgb/real_synth/flat         92.1 ->  94.7 (diff  +2.6, 95% CI [+2.0, +3.2], p=0.002, Holm p=0.047, n=10) PASS
+  tvrid res=full k=1             rgb/real_aug         -> rgb/real_synth/measured     92.1 ->  94.6 (diff  +2.5, 95% CI [+1.6, +3.4], p=0.002, Holm p=0.047, n=10) PASS
+  tvrid res=full k=2             rgb/real_aug         -> rgb/real_synth/estimated    96.0 ->  95.9 (diff  -0.1, 95% CI [-0.8, +0.7], p=0.906, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgb/real_synth/flat         96.0 ->  96.4 (diff  +0.5, 95% CI [-0.1, +1.0], p=0.109, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_aug         -> rgb/real_synth/measured     96.0 ->  96.2 (diff  +0.3, 95% CI [-0.5, +1.0], p=0.457, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgb/real_synth/estimated    97.4 ->  98.2 (diff  +0.8, 95% CI [+0.2, +1.3], p=0.006, Holm p=0.105, n=10) PASS
+  tvrid res=full k=5             rgb/real_aug         -> rgb/real_synth/flat         97.4 ->  98.0 (diff  +0.6, 95% CI [+0.0, +1.1], p=0.055, Holm p=0.656, n=10) fail
+  tvrid res=full k=5             rgb/real_aug         -> rgb/real_synth/measured     97.4 ->  98.3 (diff  +0.9, 95% CI [+0.2, +1.6], p=0.006, Holm p=0.105, n=10) PASS
+  tvrid res=full k=10            rgb/real_aug         -> rgb/real_synth/estimated    98.5 ->  99.0 (diff  +0.5, 95% CI [+0.2, +0.8], p=0.014, Holm p=0.205, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgb/real_synth/flat         98.5 ->  98.7 (diff  +0.2, 95% CI [-0.3, +0.6], p=0.469, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_aug         -> rgb/real_synth/measured     98.5 ->  99.1 (diff  +0.6, 95% CI [+0.1, +1.0], p=0.023, Holm p=0.305, n=10) fail
 
 Q2: rendered views added to depth inputs (rank1, 16 comparisons)
-  tvrid res=64 k=1               depth/real_aug       -> depth/real_synth/measured   16.5 ->  19.8 (diff  +3.3, p=0.012, Holm p=0.141, n=10) fail
-  tvrid res=64 k=1               est_depth/real_aug   -> est_depth/real_synth/estimated  17.2 ->  18.1 (diff  +1.0, p=0.141, Holm p=0.807, n=10) fail
-  tvrid res=64 k=2               depth/real_aug       -> depth/real_synth/measured   21.2 ->  24.5 (diff  +3.3, p=0.006, Holm p=0.076, n=10) fail
-  tvrid res=64 k=2               est_depth/real_aug   -> est_depth/real_synth/estimated  23.0 ->  23.3 (diff  +0.4, p=0.676, Holm p=1.000, n=10) fail
-  tvrid res=64 k=5               depth/real_aug       -> depth/real_synth/measured   29.6 ->  33.0 (diff  +3.4, p=0.004, Holm p=0.055, n=10) PASS
-  tvrid res=64 k=5               est_depth/real_aug   -> est_depth/real_synth/estimated  34.0 ->  34.2 (diff  +0.3, p=0.779, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              depth/real_aug       -> depth/real_synth/measured   34.9 ->  41.2 (diff  +6.4, p=0.002, Holm p=0.031, n=10) PASS
-  tvrid res=64 k=10              est_depth/real_aug   -> est_depth/real_synth/estimated  41.5 ->  43.1 (diff  +1.6, p=0.115, Holm p=0.807, n=10) fail
-  tvrid res=full k=1             depth/real_aug       -> depth/real_synth/measured   21.8 ->  23.1 (diff  +1.2, p=0.338, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             est_depth/real_aug   -> est_depth/real_synth/estimated  29.1 ->  31.6 (diff  +2.5, p=0.082, Holm p=0.656, n=10) fail
-  tvrid res=full k=2             depth/real_aug       -> depth/real_synth/measured   25.5 ->  26.7 (diff  +1.2, p=0.129, Holm p=0.807, n=10) fail
-  tvrid res=full k=2             est_depth/real_aug   -> est_depth/real_synth/estimated  36.4 ->  35.7 (diff  -0.6, p=0.635, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             depth/real_aug       -> depth/real_synth/measured   34.7 ->  38.2 (diff  +3.4, p=0.045, Holm p=0.494, n=10) fail
-  tvrid res=full k=5             est_depth/real_aug   -> est_depth/real_synth/estimated  49.7 ->  52.6 (diff  +2.9, p=0.070, Holm p=0.633, n=10) fail
-  tvrid res=full k=10            depth/real_aug       -> depth/real_synth/measured   41.9 ->  47.5 (diff  +5.6, p=0.002, Holm p=0.031, n=10) PASS
-  tvrid res=full k=10            est_depth/real_aug   -> est_depth/real_synth/estimated  62.1 ->  63.8 (diff  +1.7, p=0.057, Holm p=0.566, n=10) fail
+  tvrid res=64 k=1               depth/real_aug       -> depth/real_synth/measured   16.5 ->  19.8 (diff  +3.3, 95% CI [+1.2, +5.4], p=0.012, Holm p=0.141, n=10) fail
+  tvrid res=64 k=1               est_depth/real_aug   -> est_depth/real_synth/estimated  17.2 ->  18.1 (diff  +1.0, 95% CI [-0.4, +2.3], p=0.164, Holm p=0.820, n=10) fail
+  tvrid res=64 k=2               depth/real_aug       -> depth/real_synth/measured   21.2 ->  24.5 (diff  +3.3, 95% CI [+1.5, +5.0], p=0.006, Holm p=0.076, n=10) fail
+  tvrid res=64 k=2               est_depth/real_aug   -> est_depth/real_synth/estimated  23.0 ->  23.3 (diff  +0.4, 95% CI [-1.7, +2.4], p=0.678, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               depth/real_aug       -> depth/real_synth/measured   29.6 ->  33.0 (diff  +3.4, 95% CI [+1.2, +5.6], p=0.004, Holm p=0.055, n=10) PASS
+  tvrid res=64 k=5               est_depth/real_aug   -> est_depth/real_synth/estimated  34.0 ->  34.2 (diff  +0.3, 95% CI [-1.9, +2.4], p=0.787, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              depth/real_aug       -> depth/real_synth/measured   34.9 ->  41.2 (diff  +6.4, 95% CI [+4.4, +8.3], p=0.002, Holm p=0.031, n=10) PASS
+  tvrid res=64 k=10              est_depth/real_aug   -> est_depth/real_synth/estimated  41.5 ->  43.1 (diff  +1.6, 95% CI [-0.4, +3.7], p=0.115, Holm p=0.807, n=10) fail
+  tvrid res=full k=1             depth/real_aug       -> depth/real_synth/measured   21.8 ->  23.1 (diff  +1.2, 95% CI [-1.5, +4.0], p=0.340, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             est_depth/real_aug   -> est_depth/real_synth/estimated  29.1 ->  31.6 (diff  +2.5, 95% CI [-0.4, +5.3], p=0.082, Holm p=0.668, n=10) fail
+  tvrid res=full k=2             depth/real_aug       -> depth/real_synth/measured   25.5 ->  26.7 (diff  +1.2, 95% CI [-0.4, +2.8], p=0.129, Holm p=0.807, n=10) fail
+  tvrid res=full k=2             est_depth/real_aug   -> est_depth/real_synth/estimated  36.4 ->  35.7 (diff  -0.6, 95% CI [-3.6, +2.3], p=0.641, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             depth/real_aug       -> depth/real_synth/measured   34.7 ->  38.2 (diff  +3.4, 95% CI [+0.2, +6.7], p=0.045, Holm p=0.494, n=10) fail
+  tvrid res=full k=5             est_depth/real_aug   -> est_depth/real_synth/estimated  49.7 ->  52.6 (diff  +2.9, 95% CI [-0.3, +6.1], p=0.074, Holm p=0.668, n=10) fail
+  tvrid res=full k=10            depth/real_aug       -> depth/real_synth/measured   41.9 ->  47.5 (diff  +5.6, 95% CI [+2.9, +8.2], p=0.002, Holm p=0.031, n=10) PASS
+  tvrid res=full k=10            est_depth/real_aug   -> est_depth/real_synth/estimated  62.1 ->  63.8 (diff  +1.7, 95% CI [-0.1, +3.4], p=0.059, Holm p=0.586, n=10) fail
 
 Q2: views from measured depth against views from estimated depth (rank1, 8 comparisons)
-  tvrid res=64 k=1               rgb/real_synth/estimated -> rgb/real_synth/measured     91.8 ->  92.7 (diff  +0.9, p=0.016, Holm p=0.125, n=10) fail
-  tvrid res=64 k=2               rgb/real_synth/estimated -> rgb/real_synth/measured     94.6 ->  95.0 (diff  +0.4, p=0.398, Holm p=1.000, n=10) fail
-  tvrid res=64 k=5               rgb/real_synth/estimated -> rgb/real_synth/measured     97.8 ->  97.8 (diff  +0.0, p=0.891, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_synth/estimated -> rgb/real_synth/measured     98.7 ->  98.8 (diff  +0.1, p=0.227, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             rgb/real_synth/estimated -> rgb/real_synth/measured     93.8 ->  94.6 (diff  +0.8, p=0.049, Holm p=0.342, n=10) fail
-  tvrid res=full k=2             rgb/real_synth/estimated -> rgb/real_synth/measured     95.9 ->  96.2 (diff  +0.3, p=0.357, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_synth/estimated -> rgb/real_synth/measured     98.2 ->  98.3 (diff  +0.1, p=0.287, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_synth/estimated -> rgb/real_synth/measured     99.0 ->  99.1 (diff  +0.1, p=0.500, Holm p=1.000, n=10) fail
+  tvrid res=64 k=1               rgb/real_synth/estimated -> rgb/real_synth/measured     91.8 ->  92.7 (diff  +0.9, 95% CI [+0.2, +1.6], p=0.020, Holm p=0.156, n=10) fail
+  tvrid res=64 k=2               rgb/real_synth/estimated -> rgb/real_synth/measured     94.6 ->  95.0 (diff  +0.4, 95% CI [-0.6, +1.3], p=0.430, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               rgb/real_synth/estimated -> rgb/real_synth/measured     97.8 ->  97.8 (diff  +0.0, 95% CI [-0.3, +0.4], p=0.938, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_synth/estimated -> rgb/real_synth/measured     98.7 ->  98.8 (diff  +0.1, 95% CI [-0.1, +0.3], p=0.312, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_synth/estimated -> rgb/real_synth/measured     93.8 ->  94.6 (diff  +0.8, 95% CI [+0.0, +1.7], p=0.051, Holm p=0.355, n=10) fail
+  tvrid res=full k=2             rgb/real_synth/estimated -> rgb/real_synth/measured     95.9 ->  96.2 (diff  +0.3, 95% CI [-0.4, +1.0], p=0.365, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_synth/estimated -> rgb/real_synth/measured     98.2 ->  98.3 (diff  +0.1, 95% CI [-0.1, +0.4], p=0.375, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_synth/estimated -> rgb/real_synth/measured     99.0 ->  99.1 (diff  +0.1, 95% CI [-0.2, +0.3], p=0.578, Holm p=1.000, n=10) fail
 
 Q2 control: views with 3D shape against flat views (rank1, 16 comparisons)
-  tvrid res=64 k=1               rgb/real_synth/flat  -> rgb/real_synth/estimated    93.6 ->  91.8 (diff  -1.8, p=0.004, Holm p=0.062, n=10) fail
-  tvrid res=64 k=1               rgb/real_synth/flat  -> rgb/real_synth/measured     93.6 ->  92.7 (diff  -0.9, p=0.010, Holm p=0.146, n=10) fail
-  tvrid res=64 k=2               rgb/real_synth/flat  -> rgb/real_synth/estimated    95.4 ->  94.6 (diff  -0.7, p=0.111, Holm p=1.000, n=10) fail
-  tvrid res=64 k=2               rgb/real_synth/flat  -> rgb/real_synth/measured     95.4 ->  95.0 (diff  -0.4, p=0.250, Holm p=1.000, n=10) fail
-  tvrid res=64 k=5               rgb/real_synth/flat  -> rgb/real_synth/estimated    97.9 ->  97.8 (diff  -0.1, p=0.471, Holm p=1.000, n=10) fail
-  tvrid res=64 k=5               rgb/real_synth/flat  -> rgb/real_synth/measured     97.9 ->  97.8 (diff  -0.1, p=0.539, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_synth/flat  -> rgb/real_synth/estimated    98.6 ->  98.7 (diff  +0.1, p=0.553, Holm p=1.000, n=10) fail
-  tvrid res=64 k=10              rgb/real_synth/flat  -> rgb/real_synth/measured     98.6 ->  98.8 (diff  +0.2, p=0.195, Holm p=1.000, n=10) fail
-  tvrid res=full k=1             rgb/real_synth/flat  -> rgb/real_synth/estimated    94.7 ->  93.8 (diff  -1.0, p=0.025, Holm p=0.330, n=10) fail
-  tvrid res=full k=1             rgb/real_synth/flat  -> rgb/real_synth/measured     94.7 ->  94.6 (diff  -0.1, p=0.746, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_synth/flat  -> rgb/real_synth/estimated    96.4 ->  95.9 (diff  -0.5, p=0.098, Holm p=1.000, n=10) fail
-  tvrid res=full k=2             rgb/real_synth/flat  -> rgb/real_synth/measured     96.4 ->  96.2 (diff  -0.2, p=0.387, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_synth/flat  -> rgb/real_synth/estimated    98.0 ->  98.2 (diff  +0.2, p=0.105, Holm p=1.000, n=10) fail
-  tvrid res=full k=5             rgb/real_synth/flat  -> rgb/real_synth/measured     98.0 ->  98.3 (diff  +0.3, p=0.092, Holm p=1.000, n=10) fail
-  tvrid res=full k=10            rgb/real_synth/flat  -> rgb/real_synth/estimated    98.7 ->  99.0 (diff  +0.3, p=0.068, Holm p=0.820, n=10) fail
-  tvrid res=full k=10            rgb/real_synth/flat  -> rgb/real_synth/measured     98.7 ->  99.1 (diff  +0.4, p=0.014, Holm p=0.191, n=10) PASS
+  tvrid res=64 k=1               rgb/real_synth/flat  -> rgb/real_synth/estimated    93.6 ->  91.8 (diff  -1.8, 95% CI [-2.7, -0.8], p=0.004, Holm p=0.062, n=10) fail
+  tvrid res=64 k=1               rgb/real_synth/flat  -> rgb/real_synth/measured     93.6 ->  92.7 (diff  -0.9, 95% CI [-1.7, -0.1], p=0.016, Holm p=0.234, n=10) fail
+  tvrid res=64 k=2               rgb/real_synth/flat  -> rgb/real_synth/estimated    95.4 ->  94.6 (diff  -0.7, 95% CI [-1.7, +0.2], p=0.115, Holm p=1.000, n=10) fail
+  tvrid res=64 k=2               rgb/real_synth/flat  -> rgb/real_synth/measured     95.4 ->  95.0 (diff  -0.4, 95% CI [-1.1, +0.3], p=0.266, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               rgb/real_synth/flat  -> rgb/real_synth/estimated    97.9 ->  97.8 (diff  -0.1, 95% CI [-0.6, +0.3], p=0.488, Holm p=1.000, n=10) fail
+  tvrid res=64 k=5               rgb/real_synth/flat  -> rgb/real_synth/measured     97.9 ->  97.8 (diff  -0.1, 95% CI [-0.6, +0.3], p=0.609, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_synth/flat  -> rgb/real_synth/estimated    98.6 ->  98.7 (diff  +0.1, 95% CI [-0.2, +0.4], p=0.598, Holm p=1.000, n=10) fail
+  tvrid res=64 k=10              rgb/real_synth/flat  -> rgb/real_synth/measured     98.6 ->  98.8 (diff  +0.2, 95% CI [-0.1, +0.5], p=0.250, Holm p=1.000, n=10) fail
+  tvrid res=full k=1             rgb/real_synth/flat  -> rgb/real_synth/estimated    94.7 ->  93.8 (diff  -1.0, 95% CI [-1.7, -0.2], p=0.027, Holm p=0.355, n=10) fail
+  tvrid res=full k=1             rgb/real_synth/flat  -> rgb/real_synth/measured     94.7 ->  94.6 (diff  -0.1, 95% CI [-0.9, +0.6], p=0.764, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_synth/flat  -> rgb/real_synth/estimated    96.4 ->  95.9 (diff  -0.5, 95% CI [-1.2, +0.1], p=0.105, Holm p=1.000, n=10) fail
+  tvrid res=full k=2             rgb/real_synth/flat  -> rgb/real_synth/measured     96.4 ->  96.2 (diff  -0.2, 95% CI [-0.7, +0.3], p=0.414, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_synth/flat  -> rgb/real_synth/estimated    98.0 ->  98.2 (diff  +0.2, 95% CI [-0.0, +0.4], p=0.105, Holm p=1.000, n=10) fail
+  tvrid res=full k=5             rgb/real_synth/flat  -> rgb/real_synth/measured     98.0 ->  98.3 (diff  +0.3, 95% CI [-0.1, +0.7], p=0.105, Holm p=1.000, n=10) fail
+  tvrid res=full k=10            rgb/real_synth/flat  -> rgb/real_synth/estimated    98.7 ->  99.0 (diff  +0.3, 95% CI [-0.0, +0.6], p=0.068, Holm p=0.820, n=10) fail
+  tvrid res=full k=10            rgb/real_synth/flat  -> rgb/real_synth/measured     98.7 ->  99.1 (diff  +0.4, 95% CI [+0.1, +0.7], p=0.016, Holm p=0.234, n=10) PASS

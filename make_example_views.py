@@ -80,8 +80,8 @@ def main(argv: list[str] | None = None) -> None:
         for column, tile in enumerate(tiles):
             left = LABEL_WIDTH + column * (width + GAP)
             if tile is None:
-                draw.rectangle([left, top, left + width - 1, top + height - 1], outline="grey")
-                draw.text((left + 8, top + height // 2), "dropped", fill="grey")
+                draw.rectangle([left, top, left + width - 1, top + height - 1], outline="gray")
+                draw.text((left + 8, top + height // 2), "dropped", fill="gray")
             else:
                 canvas.paste(tile, (left, top))
 

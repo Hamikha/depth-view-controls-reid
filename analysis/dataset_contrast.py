@@ -23,6 +23,11 @@ from statistics import mean, stdev
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from focal_comparisons import t_quantile_two_sided  # noqa: E402  (two-sided p of Student t)
+from reid3d.stats import sign_flip_pvalue as sign_flip  # noqa: E402  (counts exact ties)
+
+# Mean differences closer than this are ties. The smallest real step between two divisions is
+# 0.0015 points (counts out of 89 and 150 queries), and the float32 noise is about 1e-6.
+TIE_TOLERANCE = 1e-4
 
 ARMS = {"Light+V": "real_synth_weak", "Strong+V": "real_synth", "Views-only (Light)": "synth_weak"}
 NAMES = {"prid2011": "PRID-2011", "ilidsvid": "iLIDS-VID"}
@@ -52,21 +57,15 @@ def t_critical(df: float) -> float:
     return (low + high) / 2
 
 
-def sign_flip(x: list[float]) -> float:
-    observed = abs(sum(x))
-    hits = sum(abs(sum(s * v for s, v in zip(signs, x))) >= observed - 1e-12
-               for signs in itertools.product((1, -1), repeat=len(x)))
-    return hits / 2 ** len(x)
-
-
 def permutation(a: list[float], b: list[float]) -> float:
+    """Exact two-sided permutation p over all divisions of the pooled values, ties included."""
     pool, n = a + b, len(a)
-    observed = abs(mean(b) - mean(a))
+    everything = sum(pool)
+    observed = abs(sum(b) - sum(a)) / n
     hits = total = 0
-    for chosen in itertools.combinations(range(len(pool)), n):
-        rest = [pool[i] for i in range(len(pool)) if i not in chosen]
+    for chosen in itertools.combinations(pool, n):
         total += 1
-        hits += abs(mean(rest) - mean([pool[i] for i in chosen])) >= observed - 1e-12
+        hits += abs(everything - 2 * sum(chosen)) / n >= observed - TIE_TOLERANCE
     return hits / total
 
 

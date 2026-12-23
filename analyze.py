@@ -1,4 +1,4 @@
-"""Summarise result files, apply the go/no-go rule, and report the study's questions.
+"""Summarize result files, apply the go/no-go rule, and report the study's questions.
 
     python analyze.py results/*.jsonl
     python analyze.py results/q1_*.jsonl --question q1      do rendered views help?
@@ -170,7 +170,7 @@ def q1_best_2d_pairs(metric: str):
     """Do the views beat whichever 2D baseline scored higher in each setting?
 
     When flip/shift wins, this changes the augmentation as well as adding views. Picking the
-    baseline by its score also favours the baseline, so a gain here is a conservative one.
+    baseline by its score also favors the baseline, so a gain here is a conservative one.
     """
     def pairs(available) -> list[tuple[Condition, Condition]]:
         baselines = [c for c in (("rgb", "real", None), ("rgb", "real_aug", None)) if c in available]
@@ -188,7 +188,7 @@ def q2_input_pairs(available) -> list[tuple[Condition, Condition]]:
 
 
 def q2_fusion_pairs(available) -> list[tuple[Condition, Condition]]:
-    """Does adding either kind of depth to colour help, at any fusion weight?"""
+    """Does adding either kind of depth to color help, at any fusion weight?"""
     return [(("rgb", "real_aug", None), c) for c in sorted(available, key=condition_text)
             if c[0].startswith(("rgbd", "rgbe")) and c[1] == "real_aug"]
 
@@ -203,7 +203,7 @@ def q2_view_pairs(modalities: tuple[str, ...]):
 
 
 def q2_source_pairs(available) -> list[tuple[Condition, Condition]]:
-    """Are views from measured depth better than views from estimated depth, for colour?"""
+    """Are views from measured depth better than views from estimated depth, for color?"""
     return [(("rgb", "real_synth", "estimated"), ("rgb", "real_synth", "measured"))]
 
 
@@ -279,7 +279,7 @@ def main(argv: list[str] | None = None) -> None:
         print_comparisons(table, flat_control_pairs, args.metric, "Angles: 3D shape against flat views, same angles")
     elif args.question == "fix":
         print_comparisons(table, tag_pairs("flatm", "estimated"), args.metric,
-                          "Fix: estimated-depth views against matched flat views (same person mask, centre and hole filling)")
+                          "Fix: estimated-depth views against matched flat views (same person mask, center, and hole filling)")
         print_comparisons(table, tag_pairs("flatm", "measured"), args.metric, "Fix: sensor-depth views against matched flat views")
         print_comparisons(table, tag_pairs("flat", "flatm"), args.metric,
                           "Fix: matched flat views against the first flat control")
@@ -292,8 +292,8 @@ def main(argv: list[str] | None = None) -> None:
     elif args.question == "q2":
         # Each question is its own family for the Holm adjustment.
         print_comparisons(table, q2_input_pairs, args.metric, "Q2: measured against estimated depth as the input")
-        print_comparisons(table, q2_fusion_pairs, args.metric, "Q2: colour fused with depth against colour alone")
-        print_comparisons(table, q2_view_pairs(("rgb",)), args.metric, "Q2: rendered views added to colour")
+        print_comparisons(table, q2_fusion_pairs, args.metric, "Q2: color fused with depth against color alone")
+        print_comparisons(table, q2_view_pairs(("rgb",)), args.metric, "Q2: rendered views added to color")
         print_comparisons(table, q2_view_pairs(("depth", "est_depth")), args.metric, "Q2: rendered views added to depth inputs")
         print_comparisons(table, q2_source_pairs, args.metric, "Q2: views from measured depth against views from estimated depth")
         print_comparisons(table, flat_control_pairs, args.metric, "Q2 control: views with 3D shape against flat views")

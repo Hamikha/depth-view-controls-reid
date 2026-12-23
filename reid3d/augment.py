@@ -44,7 +44,7 @@ def color_jitter(batch: torch.Tensor, strength: float = 0.2) -> torch.Tensor:
 
 
 def random_erase(batch: torch.Tensor, p: float = 0.5, area: tuple[float, float] = (0.02, 0.33)) -> torch.Tensor:
-    """Replace one random rectangle per image with a random colour.
+    """Replace one random rectangle per image with a random color.
 
     Fully batched: a per-image Python loop would wait on the GPU dozens of times
     per step, which is a large share of the step time on a fast GPU.
@@ -70,7 +70,7 @@ def random_perspective(batch: torch.Tensor, p: float = 0.5, distortion: float = 
     Each image corner moves by up to `distortion` of the half-size in x and y, and
     the image is resampled through the homography that maps the moved corners back.
     With 0.15 the largest possible corner shift equals that of a plane rotated by about
-    23 degrees of yaw under the rendering camera (30 degrees would need about 0.21). Each
+    23 degrees of yaw under the rendering camera (30 degrees would need about 0.22). Each
     corner moves by a uniform random amount up to that limit, so the typical warp is weaker.
     Edges are padded by repeating border pixels, as holes in flat views are filled.
     """
@@ -104,7 +104,7 @@ def weak(batch: torch.Tensor) -> torch.Tensor:
 
 
 def strong(batch: torch.Tensor) -> torch.Tensor:
-    """Weak augmentation plus colour jitter and random erasing."""
+    """Weak augmentation plus color jitter and random erasing."""
     return normalize(random_erase(color_jitter(random_shift(random_flip(to_float(batch))))))
 
 

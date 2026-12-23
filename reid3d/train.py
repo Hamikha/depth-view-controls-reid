@@ -3,7 +3,7 @@
 The loop is built for a small GPU. Few-image training sets live on the GPU as
 uint8, so there is no DataLoader and no CPU bottleneck. Training length is fixed
 in iterations rather than epochs, so every k receives the same amount of
-optimisation and differences between k are not caused by training time.
+optimization and differences between k are not caused by training time.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ class Config:
     query_frames: int | None = None  # 1 gives the single-shot test protocol
     pretrained: bool = True
     synth_root: str | None = None
-    synth_tag: str | None = None  # name of the view source, such as "estimated", "measured" or "mesh"
+    synth_tag: str | None = None  # name of the view source, such as "estimated", "measured", or "mesh"
     est_root: str | None = None  # folder of depth maps estimated from RGB
     low_res: int | None = None  # simulated camera height in pixels
     device: str = "cuda"
@@ -131,7 +131,7 @@ class PKSampler:
 
 
 def build_training_set(cfg: Config, tracklets: list[D.Tracklet], split: D.Split, modality: str):
-    """Load the images of this arm, returning images, labels, flags and counts.
+    """Load the images of this arm, returning images, labels, flags, and counts.
 
     Rendered views are read as they are, because the rendering step already
     applied any simulated low resolution to its source images.
@@ -340,7 +340,7 @@ def preparation_costs(cfg: Config, modalities: tuple[str, ...]) -> dict:
 
 
 def run_condition(cfg: Config, tracklets: list[D.Tracklet] | None = None, cache: dict | None = None) -> dict:
-    """Run one full condition and return a JSON-serialisable result record.
+    """Run one full condition and return a JSON-serializable result record.
 
     Pass the same `cache` across conditions and a fusion reuses single-modality
     models that were already trained, instead of training them again.
