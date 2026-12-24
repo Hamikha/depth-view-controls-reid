@@ -135,6 +135,57 @@ def person_pivot(points: torch.Tensor, near: torch.Tensor) -> torch.Tensor:
     return torch.stack([points[i][near[i]].median(dim=0).values for i in range(points.size(0))]).view(-1, 1, 1, 3)
 
 
+def corner_homography(source: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """Homography (N, 3, 3) that maps four (N, 4, 2) source points onto four target points, scaled so its last entry is 1."""
+    x, y, u, v = (*source.double().unbind(-1), *target.double().unbind(-1))
+    zeros, ones = torch.zeros_like(x), torch.ones_like(x)
+    rows_u = torch.stack([x, y, ones, zeros, zeros, zeros, -u * x, -u * y], dim=-1)
+    rows_v = torch.stack([zeros, zeros, zeros, x, y, ones, -v * x, -v * y], dim=-1)
+    entries = torch.linalg.solve(torch.cat([rows_u, rows_v], dim=1), torch.cat([u, v], dim=1).unsqueeze(-1)).squeeze(-1)
+    return torch.cat([entries, torch.ones_like(entries[:, :1])], dim=1).view(-1, 3, 3)
+
+
+def matched_warp(points: torch.Tensor, moved: torch.Tensor, pivot: torch.Tensor, camera: Camera,
+                 offsets: torch.Tensor) -> torch.Tensor:
+    """Replace the rotation of a plane by a random planar warp of the same strength.
+
+    `points` and `moved` are the (N, H, W, 3) points of a plane that faces the camera, before and
+    after a rotation about `pivot`. `offsets` (N, 4, 2) says how the image corners move, clockwise
+    from the top-left corner. Only its pattern counts: a shift shared by all corners is removed and
+    the rest is scaled. The warp is the homography set by the moved corners. It keeps the pivot in
+    place, as the rotation does, and it is scaled so that the root-mean-square distance by which
+    the pixels move equals that of the rotation. The result has the form of `moved`: a pixel in a
+    region that the warp shrinks lies farther away, exactly as for a rotated plane.
+    """
+    focal = torch.tensor([camera.fx, camera.fy], device=points.device, dtype=torch.float64)
+    project = lambda p: focal * p[..., :2] / p[..., 2:].clamp_min(1e-6)  # noqa: E731  (relative to the image center)
+    batch, height, width, _ = points.shape
+    flat = project(points.double()).flatten(1, 2)
+    center = project(pivot.double()).view(batch, 1, 2)
+    corners = flat[:, [0, width - 1, height * width - 1, (height - 1) * width]]
+    goal = (project(moved.double()).flatten(1, 2) - flat).pow(2).sum(dim=-1).mean(dim=1).sqrt()
+    pattern = offsets.double() - offsets.double().mean(dim=1, keepdim=True)
+    pattern = pattern / pattern.pow(2).sum(dim=-1).mean(dim=1).sqrt().clamp_min(1e-9).view(-1, 1, 1)
+
+    def warp(size: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """New pixel positions, and depth relative to the pivot, when the corners move by `size` pixels."""
+        homography = corner_homography(corners, corners + size.view(-1, 1, 1) * pattern).transpose(1, 2)
+        carry = lambda p: torch.cat([p, torch.ones_like(p[..., :1])], dim=-1) @ homography  # noqa: E731
+        image, middle = carry(flat), carry(center)
+        shift = center - middle[..., :2] / middle[..., 2:]
+        return image[..., :2] / image[..., 2:].clamp_min(1e-6) + shift, image[..., 2:] / middle[..., 2:]
+
+    # The pixels move farther as the corners move farther, so the matching size is found by bisection.
+    low, high = torch.zeros_like(goal), 4.0 * goal
+    for _ in range(30):
+        size = (low + high) / 2
+        too_far = (warp(size)[0] - flat).pow(2).sum(dim=-1).mean(dim=1).sqrt() > goal
+        low, high = torch.where(too_far, low, size), torch.where(too_far, size, high)
+    position, relative_depth = warp((low + high) / 2)
+    new_z = relative_depth * points.double().flatten(1, 2)[..., 2:]
+    return torch.cat([position / focal * new_z, new_z], dim=-1).view_as(points).to(points.dtype)
+
+
 def prepare_depth(depth: torch.Tensor, flying_ratio: float | None) -> tuple[torch.Tensor, torch.Tensor]:
     """Fill invalid pixels and replace flying pixels; returns the complete depth and the trusted mask."""
     valid = depth > 0
@@ -152,7 +203,7 @@ def prepare_depth(depth: torch.Tensor, flying_ratio: float | None) -> tuple[torc
 def render_views(rgb: torch.Tensor, depth: torch.Tensor, camera: Camera, angles: list[tuple[float, float]],
                  crack_tolerance: float | None = 0.02, flying_ratio: float | None = 0.05,
                  close_iterations: int = 2, fill_rings: int = 6,
-                 layout: torch.Tensor | None = None) -> RenderedViews:
+                 layout: torch.Tensor | None = None, offsets: torch.Tensor | None = None) -> RenderedViews:
     """Render (yaw, pitch) views of a batch of images, rotating about the person.
 
     `layout` is an optional (N, 1, H, W) depth map that decides where the person
@@ -160,6 +211,10 @@ def render_views(rgb: torch.Tensor, depth: torch.Tensor, camera: Camera, angles:
     holes are filled. By default it is `depth` itself. Controls pass the
     image's own estimated depth here, so that a flat plane or a borrowed depth
     map differs from the estimated geometry only in the depth used for warping.
+
+    `offsets` is an optional (N, V, 4, 2) tensor for the matched warp control, with a random pattern
+    of corner shifts for each view. It needs a constant `depth`: the rotation of the plane is then
+    replaced by a random planar warp of the same strength (see `matched_warp`).
 
     `rgb` is uint8 (N, 3, H, W) and `depth` is float (N, 1, H, W) with 0 for
     invalid pixels. `flying_ratio` removes the stray depth values depth sensors
@@ -186,9 +241,11 @@ def render_views(rgb: torch.Tensor, depth: torch.Tensor, camera: Camera, angles:
     image_index = torch.arange(batch, device=device).view(-1, 1, 1).expand_as(z)
 
     rgb_views, depth_views, visible = [], [], []
-    for yaw, pitch in angles:
+    for view, (yaw, pitch) in enumerate(angles):
         rotation = rotation_matrix(yaw, pitch, device)
         moved = (points - pivot) @ rotation.T + pivot
+        if offsets is not None:
+            moved = matched_warp(points, moved, pivot, camera, offsets[:, view])
         new_z = moved[..., 2].clamp_min(1e-6)
         target_col = (camera.fx * moved[..., 0] / new_z + camera.cx).round().long()
         target_row = (camera.fy * moved[..., 1] / new_z + camera.cy).round().long()

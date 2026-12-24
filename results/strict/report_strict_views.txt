@@ -1,0 +1,35 @@
+Checks of the views behind the two stricter controls (stage "strict" of run_paper.py).
+
+prid2011: 1742 training images over 10 splits
+  borrowed image changed for 432 of them
+  k=1 shuffled       same person  24.7%   test person  36.3%
+  k=1 shuffledother  same person   0.0%   test person  48.7%
+  k=2 shuffled       same person  24.8%   test person  35.8%
+  k=2 shuffledother  same person   0.0%   test person  48.2%
+  views_estimated      images with views  1742   views   6945
+  views_flatm          images with views  1742   views   6968
+  views_shuffled       images with views  1742   views   6963
+  views_shuffledother  images with views  1742   views   6963
+  views_warpm          images with views  1742   views   6968
+  same borrowed image: 0.023% of the pixels differ (264 views compared)
+  yaw  -30: pixels move 7.18 px in the rotated plane and 7.18 px in the matched warp (RMS, 64 images)
+  yaw  -15: pixels move 3.06 px in the rotated plane and 3.06 px in the matched warp (RMS, 64 images)
+  yaw  +15: pixels move 2.99 px in the rotated plane and 2.99 px in the matched warp (RMS, 64 images)
+  yaw  +30: pixels move 7.00 px in the rotated plane and 7.00 px in the matched warp (RMS, 64 images)
+
+ilidsvid: 2914 training images over 10 splits
+  borrowed image changed for 872 of them
+  k=1 shuffled       same person  30.7%   test person  32.4%
+  k=1 shuffledother  same person   0.0%   test person  48.0%
+  k=2 shuffled       same person  30.0%   test person  32.7%
+  k=2 shuffledother  same person   0.0%   test person  47.9%
+  views_estimated      images with views  2914   views  11656
+  views_flatm          images with views  2914   views  11656
+  views_shuffled       images with views  2914   views  11656
+  views_shuffledother  images with views  2914   views  11656
+  views_warpm          images with views  2914   views  11656
+  same borrowed image: 0.046% of the pixels differ (264 views compared)
+  yaw  -30: pixels move 7.27 px in the rotated plane and 7.27 px in the matched warp (RMS, 64 images)
+  yaw  -15: pixels move 3.10 px in the rotated plane and 3.10 px in the matched warp (RMS, 64 images)
+  yaw  +15: pixels move 3.09 px in the rotated plane and 3.09 px in the matched warp (RMS, 64 images)
+  yaw  +30: pixels move 7.26 px in the rotated plane and 7.26 px in the matched warp (RMS, 64 images)

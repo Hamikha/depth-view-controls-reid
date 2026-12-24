@@ -24,6 +24,11 @@ Stages:
              shuffled depth      views from another image's estimated depth: does the correct shape matter?
              2D perspective      a random projective warp of the real images, the plain 2D rival of views
              Not part of "all"; run it on its own, after "extra".
+    strict   two stricter controls at one and two images per person (PRID-2011, iLIDS-VID; results st_*.jsonl):
+             other-person depth  shuffled depth that never comes from the same person
+             matched warp        views made by a random planar warp as strong as the rotated plane,
+                                 added to the real images exactly as the other views are
+             Not part of "all"; run it on its own, after "prepare". Use a new --results folder.
 
 Every stage can be restarted, because finished work is skipped. Use --dry-run to
 see the commands and a rough time estimate first. On a large GPU, --workers runs
@@ -46,6 +51,7 @@ HERE = Path(__file__).resolve().parent
 VIEW_ARMS = {"synth", "real_synth", "synth_weak", "real_synth_weak"}
 PERSPECTIVE_ARMS = ["real_persp", "real_aug_persp"]
 WEIGHTED_FUSIONS = ["rgbd10", "rgbd20", "rgbd30", "rgbe10", "rgbe20", "rgbe30"]
+STRICT_VIEWS = {"shuffledother": "shuffled_other", "warpm": "warp_matched"}  # view tag: geometry of render_views.py
 ANGLE_SETS = {"a15": ["-15:0", "15:0"], "a30": ["-30:0", "30:0"], "a45": ["-45:0", "45:0"]}
 VIDEO_DATASETS = ("prid2011", "ilidsvid")
 
@@ -269,6 +275,27 @@ def fix_steps(args, datasets: dict[str, Path]) -> list[Step]:
     return steps
 
 
+def strict_prepare_steps(args, datasets: dict[str, Path]) -> list[Step]:
+    """Views for the two stricter controls, for the same frames as the shuffled control. Existing view folders are not touched."""
+    return [Step(script("render_views.py", "--dataset", name, "--data-root", datasets[name], "--geometry", geometry,
+                        "--est-root", args.work / name / "estimated_depth", "--out", args.work / name / f"views_{tag}",
+                        "--splits", *args.splits, "--k-max", max(args.angle_k)))
+            for name in VIDEO_DATASETS if name in datasets for tag, geometry in STRICT_VIEWS.items()]
+
+
+def strict_steps(args, datasets: dict[str, Path]) -> list[Step]:
+    return [grid(args, name, datasets[name], f"st_{name}", split, ["rgb"], ["real_synth", "real_synth_weak"],
+                 {tag: args.work / name / f"views_{tag}" for tag in STRICT_VIEWS}, ks=args.angle_k)
+            for split, name in itertools.product(args.splits, VIDEO_DATASETS) if name in datasets]
+
+
+def strict_check_steps(args, datasets: dict[str, Path]) -> list[Step]:
+    """A read-only check of the rendered views, saved next to the results."""
+    roots = [f"{name}={datasets[name]}" for name in VIDEO_DATASETS if name in datasets]
+    return [Step(script("analysis/strict_views.py", "--work", args.work, "--data", *roots, "--splits", *args.splits,
+                        "--k", *args.angle_k), report_to=args.results / "report_strict_views.txt")] if roots else []
+
+
 def fix_report_steps(args) -> list[Step]:
     """One report over every result file, so each control is compared with the runs it controls."""
     if not (args.dry_run or any(args.results.glob("fx_*.jsonl"))):
@@ -320,13 +347,15 @@ def run_step(step: Step, dry_run: bool) -> None:
     print(" ".join(f'"{part}"' if " " in part else part for part in step.command), flush=True)
     if dry_run:
         return
+    # Relative paths are read from the folder the study was started in. Only the inline command needs the code folder.
+    folder = HERE if "-c" in step.command else None
     if step.report_to is None:
-        subprocess.run(step.command, check=True, cwd=HERE)
+        subprocess.run(step.command, check=True, cwd=folder)
         return
     step.report_to.parent.mkdir(parents=True, exist_ok=True)
     target = unused_path(step.report_to)
     with target.open("x", encoding="utf8") as handle:  # "x" refuses to replace an existing file
-        subprocess.run(step.command, check=True, cwd=HERE, stdout=handle, text=True, encoding="utf8")
+        subprocess.run(step.command, check=True, cwd=folder, stdout=handle, text=True, encoding="utf8")
     print(f"Wrote {target}", flush=True)
 
 
@@ -347,7 +376,7 @@ def run(steps: list[Step], dry_run: bool, workers: int = 1) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--stage", required=True, choices=["prepare", "q1", "q2", "report", "all", "extra", "fix"])
+    parser.add_argument("--stage", required=True, choices=["prepare", "q1", "q2", "report", "all", "extra", "fix", "strict"])
     parser.add_argument("--prid", type=Path, help="PRID-2011 folder")
     parser.add_argument("--ilids", type=Path, help="iLIDS-VID folder")
     parser.add_argument("--tvrid", type=Path, help="TVRID folder")
@@ -385,6 +414,8 @@ def main(argv: list[str] | None = None) -> None:
         steps += extra_prepare_steps(args, datasets) + extra_steps(args, datasets)
     if args.stage == "fix":
         steps += fix_prepare_steps(args, datasets) + fix_steps(args, datasets)
+    if args.stage == "strict":  # the views are checked before any model is trained
+        steps += strict_prepare_steps(args, datasets) + strict_check_steps(args, datasets) + strict_steps(args, datasets)
     trainings = sum(step.trainings for step in steps)
     if trainings:
         print(f"Planned trainings: {trainings}, including any already finished, which are skipped. "

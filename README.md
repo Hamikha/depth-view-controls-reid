@@ -4,7 +4,7 @@ Code, per-split results, and analysis scripts for the paper of the same title.
 
 ## Summary
 
-Recent person re-identification methods add training views rendered through a 3D reconstruction and credit their value to its shape. This study tests that premise for depth-image-based rendering (DIBR) from monocular estimated depth. One network design is trained on the same real images and identity splits under every condition, and conditions differ only in the images added or in a warp applied to the real images. Three controls apply the same rotation to a plane or to another image's depth, or apply a random two-dimensional perspective warp. Networks learn from 1, 2, 5, or 10 labeled images per identity over ten paired identity splits on three datasets: two ground-level video datasets (PRID-2011, iLIDS-VID) and the overhead color-and-depth (RGB-D) dataset TVRID. The main backbone is an ImageNet-pretrained ResNet-50, and the main conditions on PRID-2011 and iLIDS-VID are repeated with DINOv2 ViT-S/14. On TVRID the study also compares views from sensor depth with views from estimated depth, trains networks on depth alone, and fuses color and depth scores. The findings are reported in the paper.
+Recent person re-identification methods add training views rendered through a 3D reconstruction and credit their value to its shape. This study tests that premise for depth-image-based rendering (DIBR) from monocular estimated depth. One network design is trained on the same real images and identity splits under every condition, and conditions differ only in the images added or in a warp applied to the real images. Three controls apply the same rotation to a plane or to another image's depth, or apply a random two-dimensional perspective warp. Two stricter controls, added later, take the depth from another person in every case or replace the rotation by a random planar warp of the same strength. Networks learn from 1, 2, 5, or 10 labeled images per identity over ten paired identity splits on three datasets: two ground-level video datasets (PRID-2011, iLIDS-VID) and the overhead color-and-depth (RGB-D) dataset TVRID. The main backbone is an ImageNet-pretrained ResNet-50, and the main conditions on PRID-2011 and iLIDS-VID are repeated with DINOv2 ViT-S/14. On TVRID the study also compares views from sensor depth with views from estimated depth, trains networks on depth alone, and fuses color and depth scores. The findings are reported in the paper.
 
 ## View sources and controls
 
@@ -15,10 +15,12 @@ Each view source gives the depth used for warping. Views are rendered at fixed y
 | Estimated-depth views | `estimated`, tag `estimated` | DIBR with depth from Depth Anything V2 Small |
 | Matched flat views (control) | `flat_matched`, tag `flatm` | Constant depth, so the image turns like a flat picture (one homography of the whole image, no shape). Person mask, rotation center, and hole filling come from the image's own estimated depth |
 | Shuffled-depth views (control) | `shuffled`, tag `shuffled` | Warped with the estimated depth of another training image, so the depth statistics are real but the depth does not fit the image. In about 25% (PRID-2011) and 30% (iLIDS-VID) of cases that image shows the same person from the other camera, and otherwise another person (`analysis/shuffled_donors.py`) |
+| Other-person depth views (control) | `shuffled_other`, tag `shuffledother` | As shuffled-depth views, but the borrowed depth never shows the same person. Pairs that already met this rule are unchanged |
+| Matched warp views (control) | `warp_matched`, tag `warpm` | A random homography in place of the rotation of the matched flat views. It keeps the rotation center in place and moves the pixels as far as that rotation does (equal root-mean-square shift for each image and angle) |
 | Center-pivot flat views | `flat`, tag `flat` | Constant depth, rotation about the image center, holes filled only by growing neighboring pixels, no depth estimation needed |
 | Sensor-depth views (TVRID only) | `measured`, tag `measured` | DIBR with the 16-bit depth map recorded with each TVRID frame |
 
-The third control, the random perspective warp, is not a view source. It moves each image corner by up to 0.15 of the half-width and half-height and is applied in place to real images with probability 0.5 (conditions Light+P and Strong+P).
+The random perspective warp is a control but not a view source. It moves each image corner by up to 0.15 of the half-width and half-height and is applied in place to real images with probability 0.5 (conditions Light+P and Strong+P).
 
 Training conditions of the paper (Table 1) and their names in the code (`--arms` of `run_grid.py`):
 
@@ -40,7 +42,7 @@ The arm `synth` (views only with Strong augmentation) also exists in the code an
 reid3d/                  the library
   data.py                dataset loaders, identity splits, few-shot sampling, and image and depth decoding
   monocular.py           Depth Anything V2 Small wrapper
-  geometry.py            DIBR rendering, flat and shuffled controls
+  geometry.py            DIBR rendering, flat, shuffled, and matched warp controls
   augment.py             Light and Strong augmentation, random perspective warp
   model.py               ResNet-50 and DINOv2 ViT-S/14 re-identification networks and losses
   train.py               one condition: training, feature extraction, scoring, cost
@@ -48,7 +50,7 @@ reid3d/                  the library
   stats.py               paired intervals, sign-flip test, Holm adjustment, decision rule
 run_paper.py             the whole study, stage by stage
 estimate_depth.py        monocular depth for the frames that are used
-render_views.py          views from estimated, flat, shuffled, or sensor depth
+render_views.py          views from estimated, flat, shuffled, or sensor depth, and matched warp views
 run_grid.py              trains and scores a grid of conditions and appends one JSON line per model
 analyze.py               summary tables and paired comparisons from result files
 speed_test.py            short speed test of a GPU
@@ -60,7 +62,8 @@ mesh_views.py            bridge to externally generated mesh views (not used in 
 tests/                   automated tests (pytest)
 results/                 per-split result files and reports behind the paper tables
 results/timing/          the separate timing run behind Table S6
-analysis/                scripts and outputs for Tables 3, S11a, S11b, S13a, S13b, S14, and S15
+results/strict/          the run of the two stricter controls behind Table S16
+analysis/                scripts and outputs for Tables 3, S11a, S11b, S13a, S13b, and S14 to S16
 ```
 
 ## Datasets
@@ -105,6 +108,7 @@ python run_paper.py --stage q2      --tvrid DATA/tvrid --work work --results my_
 python run_paper.py --stage report  --prid DATA/prid --ilids DATA/ilids --tvrid DATA/tvrid --work work --results my_results
 python run_paper.py --stage extra   --prid DATA/prid --ilids DATA/ilids --work work --results my_results
 python run_paper.py --stage fix     --prid DATA/prid --ilids DATA/ilids --tvrid DATA/tvrid --work work --results my_results
+python run_paper.py --stage strict  --prid DATA/prid --ilids DATA/ilids --work work --results my_results
 ```
 
 | Stage | What it does | Result files |
@@ -115,8 +119,9 @@ python run_paper.py --stage fix     --prid DATA/prid --ilids DATA/ilids --tvrid 
 | `report` | Reports for the questions above | `report_q1.txt`, `report_q2.txt`, `report_q3.txt` |
 | `extra` | The single-angle sets (±15°, ±30°, ±45°) and the main conditions with DINOv2 ViT-S/14, with their reports | `ab_*`, `bb_*`, `report_angles.txt`, `report_backbone.txt` |
 | `fix` | The control run: matched flat views, shuffled-depth views, and the random perspective warp (Light+P, Strong+P), matched flat views at single angles, DINOv2 with matched flat views and Light+P, and matched flat views on TVRID, with one report over all result files | `fx_*`, `report_fix.txt` |
+| `strict` | Two stricter controls at one and two images per identity on PRID-2011 and iLIDS-VID with ResNet-50: other-person depth and matched warp views. A check of the rendered views is saved with the results | `st_<dataset>.split<s>.jsonl`, `report_strict_views.txt` |
 
-The stage `all` runs `prepare`, `q1`, `q2`, and `report`. Run `extra` and then `fix` on their own. `--workers 3` trains three identity splits at once, as in the paper. A report never replaces an earlier one, and a new report gets a numbered name (for example `report_q1_2.txt`). In `results/` the report with the highest number is the latest one.
+The stage `all` runs `prepare`, `q1`, `q2`, and `report`. Run `extra`, `fix`, and `strict` on their own, in this order. `--workers 3` trains three identity splits at once, as in the paper. A report never replaces an earlier one, and a new report gets a numbered name (for example `report_q1_2.txt`). In `results/` the report with the highest number is the latest one.
 
 The steps can also be run by hand, for example:
 
@@ -136,12 +141,13 @@ The analysis reads only the result files, so it runs without the datasets or a G
 python analysis/focal_comparisons.py results > focal.txt
 python analysis/dataset_contrast.py results > contrast.txt
 python analysis/map_nadeau_bengio.py results > map.txt
+python analysis/strict_controls.py results results/strict > strict.txt
 python analyze.py "results/*.jsonl" --question fix
 python analyze.py "results/q2_*.jsonl" --baseline rgb/real_synth/estimated --treatment rgb/real_synth/measured
 python analyze.py "results/q2_*.jsonl" --baseline depth/real_aug --treatment est_depth/real_aug
 ```
 
-The first three commands reproduce `analysis/focal_comparisons_output_v5.txt`, `analysis/dataset_contrast_output.txt`, and `analysis/map_nadeau_bengio_output.txt`. The permutation test in `dataset_contrast.py` enumerates all 184,756 divisions of 20 values.
+The first four commands reproduce `analysis/focal_comparisons_output_v5.txt`, `analysis/dataset_contrast_output.txt`, `analysis/map_nadeau_bengio_output.txt`, and `analysis/strict_controls_output.txt`. The last of these needs both folders, because the stricter controls are compared with views and baselines of the earlier runs. The permutation test in `dataset_contrast.py` enumerates all 184,756 divisions of 20 values.
 
 Rank-1 moves in whole queries, so many sign patterns of the exact tests give exactly the same mean. The stored percentages carry rounding noise of about 1e-6, and the tests therefore treat sums closer than 0.001 points as equal (`TIE_TOLERANCE` in `reid3d/stats.py`). The first release of this repository missed part of these ties, which made some *p*-values slightly too small. The outputs named in the table below were regenerated after the correction. The older snapshots `report_q1.txt`, `report_q1_2.txt`, `report_q2.txt`, `report_q2_2.txt`, `report_q3.txt`, and `report_q3_2.txt` in `results/` and the reports in `results/timing/` were not, and the paper takes no *p*-value from them.
 
@@ -155,6 +161,7 @@ Rank-1 moves in whole queries, so many sign patterns of the exact tests give exa
 | Tables S13a and S13b | Declared control families C1, C2, and C3 | `analysis/focal_comparisons_output_v5.txt` | `q1_*`, `bb_*`, `fx_*` |
 | Table S14 | Post hoc contrasts of the shape effect, Rank-1 and mAP | `analysis/dataset_contrast.py` and `analysis/dataset_contrast_output.txt` | `q1_*`, `fx_*` |
 | Table S15 | Family A and the control families C1, C2, and C3 in mAP, with the Nadeau-Bengio test | `analysis/map_nadeau_bengio.py` and `analysis/map_nadeau_bengio_output.txt` | `q1_*`, `bb_*`, `fx_*` |
+| Table S16 | Stricter control families C4, C5, and C6, Rank-1 and mAP, with the Nadeau-Bengio test | `analysis/strict_controls.py` and `analysis/strict_controls_output.txt`, and `results/strict/report_strict_views.txt` for the check of the views | `q1_*`, `fx_*`, `strict/st_*` |
 
 The other supplementary tables come from the reports in `results/`: `report_angles.txt` (view angles), `report_backbone.txt` (DINOv2), `report_q1_3.txt`, `report_q2_3.txt`, and `report_q3_3.txt` (main runs), and `report_fix.txt` (control run).
 
@@ -164,7 +171,7 @@ The other supplementary tables come from the reports in `results/`: `report_angl
 python analysis/shuffled_donors.py --prid DATA/prid --ilids DATA/ilids
 ```
 
-The families of the control comparisons C1 to C3 are defined in `analysis/focal_comparisons.py` (`FAMILIES`). The decision rule is in `reid3d/stats.py`.
+The families of the control comparisons C1 to C3 are defined in `analysis/focal_comparisons.py` and those of C4 to C6 in `analysis/strict_controls.py` (`FAMILIES` in both). The decision rule is in `reid3d/stats.py`.
 
 ## Figures
 
